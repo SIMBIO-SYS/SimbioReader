@@ -1,3 +1,11 @@
+# SimbioReader 1.0.6.dev2
+
+Release date: 10 December 2026.
+
+- Restore HRIC filter names, IDs, detector geometry and spectral metadata for
+  FPAN, F550, F750 and F880 using the instrument filter measurements.
+- Identify CUST-0 as a custom HRIC window with zero-valued spectral fields.
+
 # SimbioReader 1.0.6.dev1
 
 Release date: 21 November 2026.

@@ -2,6 +2,12 @@
 
 All notable changes to SimbioReader are documented in this file.
 
+## [1.0.6.dev2] - 2026-12-10
+
+- Restore HRIC filter names, IDs, detector geometry and spectral metadata for
+  FPAN, F550, F750 and F880 using the instrument filter measurements.
+- Identify CUST-0 as a custom HRIC window with zero-valued spectral fields.
+
 ## [1.0.6.dev1] - 2026-11-21
 
 - Remove `name` and `description` from the Subframe model and its XML parser.
