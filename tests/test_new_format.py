@@ -2,7 +2,9 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from lxml import etree
 
+from SimbioReader.exceptions import LoadingError
 from SimbioReader.sr import INSTRUMENT, SimbioReader
 
 PRODUCT_DIRECTORY = Path(
@@ -22,12 +24,14 @@ def test_simbio_reader_accepts_data_file():
     reader = _reader(IMAGE)
 
     assert reader.lblx_file == LABEL
+    assert reader.pdsLabel == str(LABEL)
 
 
 def test_simbio_reader_accepts_label():
     reader = _reader()
 
     assert reader.lblx_file == LABEL
+    assert reader.pdsLabel == str(LABEL)
 
 
 def test_simbio_reader_rejects_nonexistent_label():
@@ -39,6 +43,31 @@ def test_simbio_reader_accepts_product_directory():
     reader = _reader(PRODUCT_DIRECTORY)
 
     assert reader.lblx_file == LABEL
+    assert reader.pdsLabel == str(LABEL)
+
+
+@pytest.fixture
+def temporary_label(tmp_path):
+    label = tmp_path / LABEL.name
+    for product_file in PRODUCT_DIRECTORY.iterdir():
+        if product_file != LABEL:
+            (tmp_path / product_file.name).symlink_to(product_file.resolve())
+    return label
+
+
+def test_simbio_reader_reports_label_path_when_references_are_missing(temporary_label):
+    label = temporary_label
+    tree = etree.parse(LABEL)
+    root = tree.getroot()
+    references = root.find("pds:Reference_List", {"pds": root.nsmap[None]})
+    assert references is not None
+    root.remove(references)
+    tree.write(label)
+
+    with pytest.raises(LoadingError, match="Missing Reference_List") as error:
+        _reader(label)
+
+    assert error.value.filename == str(label)
 
 
 def test_simbio_reader_reads_identification_metadata():
@@ -65,6 +94,24 @@ def test_simbio_reader_reads_time_coordinates():
     assert coordinates.end_scet == "1/0683974498:50090"
 
 
+def test_simbio_reader_reads_time_coordinates_at_whole_seconds(temporary_label):
+    tree = etree.parse(LABEL)
+    root = tree.getroot()
+    namespace = {"pds": root.nsmap[None]}
+    times = root.find("pds:Observation_Area/pds:Time_Coordinates", namespace)
+    assert times is not None
+    for field in ("start_date_time", "stop_date_time"):
+        element = times.find(f"pds:{field}", namespace)
+        assert element is not None
+        element.text = "2019-11-27T07:03:00Z"
+    tree.write(temporary_label)
+
+    coordinates = _reader(temporary_label).time_coordinates
+
+    assert coordinates.start_utc == datetime(2019, 11, 27, 7, 3)
+    assert coordinates.end_utc == datetime(2019, 11, 27, 7, 3)
+
+
 def test_simbio_reader_reads_target():
     target = _reader().target
 
@@ -79,6 +126,12 @@ def test_simbio_reader_loads_product_structures():
     assert len(reader.data_arrays) == 1
     assert reader.image_file.name == LABEL.with_suffix(".dat").name
     assert reader.csv_file.name == LABEL.with_suffix(".csv").name
+    assert not reader.image_data.data_loaded
+    assert not reader.csv_data.data_loaded
+    assert reader.image_data.data.size > 0
+    assert reader.csv_data.data.size > 0
+    assert reader.image_data.data_loaded
+    assert reader.csv_data.data_loaded
 
 
 @pytest.mark.parametrize("box", ["1", "128x128", "64x128"])

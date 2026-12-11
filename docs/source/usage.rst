@@ -36,7 +36,26 @@ Create a reader from a PDS4 label, an associated ``.dat``, ``.qub``, or
 
 The observational structures loaded by ``pds4_tools`` are exposed through
 ``data_arrays`` and, when present, ``image_data``, ``cube_data``, and
-``csv_data``.
+``csv_data``. Their payloads are read on the first access to ``.data``.
+
+GeoCube products
+----------------
+
+Pass a GeoCube's ``.geo`` file or its accompanying ``.lblx`` label to
+``SimbioReader``. The ``geocube`` attribute exposes the binary file path,
+LIDVID and each geometry plane in label order. Indices start at zero and
+negative indices count from the end.
+
+.. code-block:: python
+
+   cube = SimbioReader("product.geo", updateCheck=False).geocube
+   assert cube is not None
+   print(cube.plane_names)
+   first_plane = cube.planes[0].data
+   latitude = cube.planes["latitude_pixel_center"].data
+
+The CLI command ``simbioReader info product.geo`` lists plane indices, names,
+dimensions and units without reading the payload.
 
 Typed metadata
 --------------

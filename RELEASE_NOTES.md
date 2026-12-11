@@ -1,3 +1,16 @@
+# SimbioReader 1.1.0
+
+Released on 11 December 2026.
+
+- Open PDS4 GeoCubes from their `.geo` or `.lblx` path. Use
+  `reader.geocube.plane_names` to list planes and `reader.geocube.planes` to
+  select a plane by name or zero-based index. The CLI lists dimensions and units.
+- PDS4 array and table payloads are read on the first access to `.data`.
+  File read errors can now surface at that point.
+- UTC observation timestamps accept whole and fractional seconds. Errors for
+  missing required XML metadata include the label path.
+- Geometry labels can omit the boresight intercept distance and its unit.
+
 # SimbioReader 1.0.6.dev2
 
 Release date: 10 December 2026.

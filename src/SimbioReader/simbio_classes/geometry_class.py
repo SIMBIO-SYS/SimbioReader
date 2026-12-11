@@ -69,8 +69,8 @@ class GeometryDistances:
     target_heliocentric_distance_unit: str
     spacecraft_target_center_distance: float
     spacecraft_target_center_distance_unit: str
-    spacecraft_target_boresight_intercept_distance: float
-    spacecraft_target_boresight_intercept_distance_unit: str
+    spacecraft_target_boresight_intercept_distance: float | None
+    spacecraft_target_boresight_intercept_distance_unit: str | None
 
 
 @dataclass(slots=True, frozen=True)
@@ -329,6 +329,11 @@ class Geometry:
                 f"{projected_path}/geom:vertical_pixel_footprint[1]"
             ),
         )
+        # A boresight can miss the target, so the distance element is optional.
+        intercept_path = (
+            f"{distances_path}/geom:spacecraft_target_boresight_intercept_distance[1]"
+        )
+        has_intercept = bool(element.xpath(intercept_path, namespaces=namespaces))
         distances = GeometryDistances(
             target_heliocentric_distance=float(
                 text(
@@ -349,15 +354,11 @@ class Geometry:
                 f"{distances_path}/"
                 "geom:spacecraft_target_center_distance[1]"
             ),
-            spacecraft_target_boresight_intercept_distance=float(
-                text(
-                    f"{distances_path}/"
-                    "geom:spacecraft_target_boresight_intercept_distance[1]"
-                )
+            spacecraft_target_boresight_intercept_distance=(
+                float(text(intercept_path)) if has_intercept else None
             ),
-            spacecraft_target_boresight_intercept_distance_unit=unit(
-                f"{distances_path}/"
-                "geom:spacecraft_target_boresight_intercept_distance[1]"
+            spacecraft_target_boresight_intercept_distance_unit=(
+                unit(intercept_path) if has_intercept else None
             ),
         )
         surface = SurfaceGeometry(

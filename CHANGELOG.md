@@ -2,6 +2,16 @@
 
 All notable changes to SimbioReader are documented in this file.
 
+## [1.1.0] - 2026-12-11
+
+- Read PDS4 GeoCubes from a `.geo` file or its `.lblx` label. Expose geometry
+  planes by name and index in label order and list them in the CLI.
+- Defer reading PDS4 arrays and tables until the first access to `.data`.
+- Accept observation timestamps with or without fractional seconds.
+- Include the label path in errors for missing metadata.
+- Allow the boresight intercept distance and unit to be absent when the
+  boresight misses the target.
+
 ## [1.0.6.dev2] - 2026-12-10
 
 - Restore HRIC filter names, IDs, detector geometry and spectral metadata for

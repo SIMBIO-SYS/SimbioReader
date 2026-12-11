@@ -118,3 +118,32 @@ def test_reader_populates_discipline_area_models():
     assert reader.reference.external_references[0].doi == (
         "10.1007/s11214-020-00704-8"
     )
+
+
+@pytest.mark.parametrize("distance", [None, "0", "123.5"])
+def test_geometry_reads_optional_boresight_intercept_distance(distance):
+    label = next(Path("tests/data").glob("*stc*/*.lblx"))
+    root = etree.parse(label).getroot()
+    namespaces = {"pds": root.nsmap[None], "geom": root.nsmap["geom"]}
+    (geometry,) = root.xpath(
+        "pds:Observation_Area/pds:Discipline_Area/geom:Geometry",
+        namespaces=namespaces,
+    )
+    (intercept,) = geometry.xpath(
+        ".//geom:spacecraft_target_boresight_intercept_distance",
+        namespaces=namespaces,
+    )
+    if distance is None:
+        intercept.getparent().remove(intercept)
+    else:
+        intercept.text = distance
+
+    distances = Geometry.from_xml(geometry, namespaces).orbiter.distances
+
+    assert distances.spacecraft_target_center_distance_unit == "km"
+    if distance is None:
+        assert distances.spacecraft_target_boresight_intercept_distance is None
+        assert distances.spacecraft_target_boresight_intercept_distance_unit is None
+    else:
+        assert distances.spacecraft_target_boresight_intercept_distance == float(distance)
+        assert distances.spacecraft_target_boresight_intercept_distance_unit == "km"

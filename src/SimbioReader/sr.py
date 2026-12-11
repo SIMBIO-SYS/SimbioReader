@@ -20,6 +20,7 @@ from semantic_version_tools import Vers
 
 from SimbioReader.constants import MSG
 from SimbioReader.exceptions import DeprecatedMethodError, LoadingError
+from SimbioReader.geocube import GeoCube
 from SimbioReader.simbio_classes import (
     INSTRUMENT,
     Compression,
@@ -96,10 +97,12 @@ class SimbioReader:
     image_data: ArrayStructure
     data_arrays: tuple[ArrayStructure, ...]
     lblx_file: Path
+    pdsLabel: str
     csv_file: Path
     csv_data: TableStructure
     cube_file: Path
     cube_data: ArrayStructure
+    geocube: GeoCube | None
 
     # label values
     channel: INSTRUMENT
@@ -168,7 +171,7 @@ class SimbioReader:
             match file_path.suffix:
                 case ".lblx":
                     object.__setattr__(self, "lblx_file", file_path)
-                case ".dat" | ".qub" | ".csv":
+                case ".dat" | ".qub" | ".csv" | ".geo":
                     if file_path.with_suffix(".lblx").exists():
                         object.__setattr__(
                             self, "lblx_file", file_path.with_suffix(".lblx")
@@ -204,9 +207,13 @@ class SimbioReader:
                     raise ValueError(message)
             pass
 
+        object.__setattr__(self, "pdsLabel", str(self.lblx_file))
+
         # Load the data
         try:
-            data = pds4_tools.read(filename=str(self.lblx_file), no_scale=True, quiet=True)
+            data = pds4_tools.read(
+                filename=self.pdsLabel, no_scale=True, quiet=True, lazy_load=True
+            )
         except Exception as exc:
             message = f"Unable to read the PDS4 product: {exc}"
             raise LoadingError(self.lblx_file.name, message) from exc
@@ -247,6 +254,21 @@ class SimbioReader:
         # Read the lblx file to initialize the variables
         tree = etree.parse(self.lblx_file)
         root = tree.getroot()
+        object.__setattr__(self, "geocube", None)
+        if etree.QName(root).localname == "Product_Ancillary":
+            geocube = GeoCube.from_product(self.lblx_file, root, self.data_arrays)
+            if file_path.suffix == ".geo" and file_path.resolve() != geocube.file.resolve():
+                raise LoadingError(self.pdsLabel, f"Label does not describe {file_path.name}")
+            object.__setattr__(self, "geocube", geocube)
+            object.__setattr__(self, "lid", geocube.lid)
+            object.__setattr__(self, "version_id", geocube.version_id)
+            object.__setattr__(self, "title", geocube.title)
+            object.__setattr__(self, "information_model_version", geocube.information_model_version)
+            if geocube.reference is not None:
+                object.__setattr__(self, "reference", geocube.reference)
+            return
+        if file_path.suffix == ".geo":
+            raise LoadingError(self.pdsLabel, "Expected a GeoCube ancillary label")
 
         # Namespace definition
         namespaces = {
@@ -312,15 +334,14 @@ class SimbioReader:
             )
 
         # Time coordinates
-        dateformat = "%Y-%m-%dT%H:%M:%S.%fZ"
-        xpath = f"{OBSERVATION_AREA}/pds:Time_Coordinates[1]/pds:start_date_time[1]"
-        start = datetime.strptime(
-            root.xpath(f"string({xpath})", namespaces=namespaces), dateformat
-        )
-        xpath = f"{OBSERVATION_AREA}/pds:Time_Coordinates[1]/pds:stop_date_time[1]"
-        end = datetime.strptime(
-            root.xpath(f"string({xpath})", namespaces=namespaces), dateformat
-        )
+        def read_utc_time(field: str) -> datetime:
+            xpath = f"{OBSERVATION_AREA}/pds:Time_Coordinates[1]/pds:{field}[1]"
+            value = root.xpath(f"string({xpath})", namespaces=namespaces)
+            dateformat = "%Y-%m-%dT%H:%M:%S.%fZ" if "." in value else "%Y-%m-%dT%H:%M:%SZ"
+            return datetime.strptime(value, dateformat)
+
+        start = read_utc_time("start_date_time")
+        end = read_utc_time("stop_date_time")
         xpath = f"{OBSERVATION_AREA}/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:spacecraft_clock_start_count[1]"
         start_scet = root.xpath(f"string({xpath})", namespaces=namespaces)
         xpath = f"{OBSERVATION_AREA}/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:spacecraft_clock_stop_count[1]"
@@ -509,6 +530,12 @@ class SimbioReader:
         geometry: bool = False,
     ) -> Panel:
         """Return a Rich summary built from the current metadata models."""
+        if self.geocube is not None:
+            panels = [self.info()]
+            if (references or all_info) and self.geocube.reference is not None:
+                panels.append(self._references_panel())
+            return Panel(Group(*panels), title="SimbioReader GeoCube")
+
         columns = [self.info(), self.target.show()]
         instrument = self._instrument_metadata()
 
@@ -918,6 +945,20 @@ class SimbioReader:
         return str(value)
 
     def info(self) -> Panel:
+        if self.geocube is not None:
+            planes = Table(title="Geometry planes")
+            for heading in ("Index", "Name", "Dimensions", "Unit"):
+                planes.add_column(heading)
+            for index, plane in enumerate(self.geocube.planes):
+                metadata = plane.meta_data
+                dimensions = " × ".join(map(str, metadata.dimensions()))
+                planes.add_row(
+                    str(index), str(plane.id), dimensions,
+                    metadata["Element_Array"].get("unit", ""),
+                )
+            header = Text(f"{self.title}\n{self.lvid}\n{self.geocube.file.name}")
+            return Panel(Group(header, planes), title="SimbioReader Info", expand=False)
+
         dt = Table.grid()
         dt.add_column(style="yellow", justify="right")
         dt.add_column()
@@ -986,7 +1027,7 @@ class SimbioReader:
     @property
     def frame_binning(self) -> int | None:
         """Return the VIHI frame summing factor from the product label."""
-        if self.channel != INSTRUMENT.VIHI:
+        if getattr(self, "channel", None) != INSTRUMENT.VIHI:
             return None
         return self.simbio.vihi.frame_parameters.frame_summing
 
@@ -994,7 +1035,7 @@ class SimbioReader:
         self, file_name: str | Path
     ) -> ArrayStructure | None:
         """Return a VIHI array by data-file name for multi-array products."""
-        if self.channel != INSTRUMENT.VIHI or len(self.data_arrays) <= 1:
+        if getattr(self, "channel", None) != INSTRUMENT.VIHI or len(self.data_arrays) <= 1:
             return None
 
         requested_name = Path(file_name).name
@@ -1036,6 +1077,8 @@ class SimbioReader:
         raise DeprecatedMethodError(message)
 
     def __str__(self) -> str:
+        if getattr(self, "geocube", None) is not None:
+            return f"SimbioReader(geocube={self.lvid})"
         return (
             f"SimbioReader(channel={self.channel.value}, "
             f"processing_level={self.processing_level}, "
@@ -1043,6 +1086,8 @@ class SimbioReader:
         )
 
     def __repr__(self) -> str:
+        if getattr(self, "geocube", None) is not None:
+            return f"SimbioReader(geocube={self.lvid!r})"
         return (
             f"SimbioReader(channel={self.channel.value!r}, "
             f"processing_level={self.processing_level!r}, "
