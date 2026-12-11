@@ -6,20 +6,20 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usage &mdash; SimbioReader 0.9.3 documentation</title>
+  <title>Usage &mdash; SimbioReader 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=0e439607"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/documentation_options.js?v=fc837d61"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Tools" href="tools.html" />
+    <link rel="next" title="Class map" href="class-map.html" />
     <link rel="prev" title="SimbioReader documentation" href="index.html" /> 
 </head>
 
@@ -42,17 +42,22 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Usage</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#installation">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#read-a-product">Read a product</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#development-and-documentation">Development and documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#python-api">Python API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#geocube-products">GeoCube products</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#typed-metadata">Typed metadata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#display-helpers">Display helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#vihi-segments">VIHI segments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#obsolete-preview-api">Obsolete preview API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#mission-date-queries">Mission date queries</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="tools.html">Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="class-map.html">Class map</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cli.html">CLI</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reference.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">API reference</a></li>
 </ul>
 
         </div>
@@ -83,46 +88,106 @@
 <h1>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h1>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
-<p>Python 3.14 or later is required.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python3 -m pip install SimbioReader</span>
+<p>Install the published package with pip:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>SimbioReader
 </pre></div>
 </div>
-<p>Alternatively, add the package to a uv project:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">uv add SimbioReader</span>
+<p>or with uv:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>add<span class="w"> </span>SimbioReader
 </pre></div>
 </div>
 </section>
-<section id="read-a-product">
-<h2>Read a product<a class="headerlink" href="#read-a-product" title="Link to this heading"></a></h2>
-<p>Pass an existing PDS4 <code class="docutils literal notranslate"><span class="pre">.lblx</span></code> label, a supported data file with its label,
-or a directory containing exactly one <code class="docutils literal notranslate"><span class="pre">.lblx</span></code> label. Keep the data files
-referenced by the label alongside the product.</p>
+<section id="python-api">
+<h2>Python API<a class="headerlink" href="#python-api" title="Link to this heading"></a></h2>
+<p>Create a reader from a PDS4 label, an associated <code class="docutils literal notranslate"><span class="pre">.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">.qub</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">.csv</span></code> file, or a directory containing exactly one label:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rich</span><span class="w"> </span><span class="kn">import</span> <span class="nb">print</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">SimbioReader</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimbioReader</span> <span class="k">as</span> <span class="n">SR</span>
 
-<span class="n">dat</span> <span class="o">=</span> <span class="n">SR</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"product.lblx"</span><span class="p">),</span> <span class="n">updateCheck</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">dat</span><span class="o">.</span><span class="n">show</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">dat</span><span class="o">.</span><span class="n">lvid</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SimbioReader</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimbioReader</span>
+
+<span class="n">product</span> <span class="o">=</span> <span class="n">SimbioReader</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"product.lblx"</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">product</span><span class="o">.</span><span class="n">channel</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">product</span><span class="o">.</span><span class="n">time_coordinates</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">product</span><span class="o">.</span><span class="n">target</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">updateCheck=False</span></code> disables the constructor’s package update check.
-<code class="docutils literal notranslate"><span class="pre">show()</span></code> returns a Rich panel; print it to display it.
-For products with filter metadata, <code class="docutils literal notranslate"><span class="pre">get_filters()</span></code> returns the decoded
-filter objects and <code class="docutils literal notranslate"><span class="pre">summary()</span></code> returns a product, target and filter summary.</p>
+<p>The observational structures loaded by <code class="docutils literal notranslate"><span class="pre">pds4_tools</span></code> are exposed through
+<code class="docutils literal notranslate"><span class="pre">data_arrays</span></code> and, when present, <code class="docutils literal notranslate"><span class="pre">image_data</span></code>, <code class="docutils literal notranslate"><span class="pre">cube_data</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">csv_data</span></code>. Their payloads are read on the first access to <code class="docutils literal notranslate"><span class="pre">.data</span></code>.</p>
 </section>
-<section id="development-and-documentation">
-<h2>Development and documentation<a class="headerlink" href="#development-and-documentation" title="Link to this heading"></a></h2>
-<p>From the repository root:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">uv sync --locked --group test --group devel</span>
-<span class="go">uv run pytest</span>
-<span class="go">uv run ruff check src test</span>
-<span class="go">uv build</span>
-<span class="go">uv run --no-project --with-requirements docs/requirements.txt --with . python -m sphinx -b html docs/source docs/build/html</span>
+<section id="geocube-products">
+<h2>GeoCube products<a class="headerlink" href="#geocube-products" title="Link to this heading"></a></h2>
+<p>Pass a GeoCube’s <code class="docutils literal notranslate"><span class="pre">.geo</span></code> file or its accompanying <code class="docutils literal notranslate"><span class="pre">.lblx</span></code> label to
+<code class="docutils literal notranslate"><span class="pre">SimbioReader</span></code>. The <code class="docutils literal notranslate"><span class="pre">geocube</span></code> attribute exposes the binary file path,
+LIDVID and each geometry plane in label order. Indices start at zero and
+negative indices count from the end.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cube</span> <span class="o">=</span> <span class="n">SimbioReader</span><span class="p">(</span><span class="s2">"product.geo"</span><span class="p">,</span> <span class="n">updateCheck</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">geocube</span>
+<span class="k">assert</span> <span class="n">cube</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cube</span><span class="o">.</span><span class="n">plane_names</span><span class="p">)</span>
+<span class="n">first_plane</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">planes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+<span class="n">latitude</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">planes</span><span class="p">[</span><span class="s2">"latitude_pixel_center"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
 </pre></div>
 </div>
-<p>The repository also contains <code class="docutils literal notranslate"><span class="pre">FLUSSO_DATI.md</span></code>, a detailed Italian guide to
-parsing and data flow.</p>
+<p>The CLI command <code class="docutils literal notranslate"><span class="pre">simbioReader</span> <span class="pre">info</span> <span class="pre">product.geo</span></code> lists plane indices, names,
+dimensions and units without reading the payload.</p>
+</section>
+<section id="typed-metadata">
+<h2>Typed metadata<a class="headerlink" href="#typed-metadata" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">simbio</span></code> attribute exposes only the model associated with the product
+channel:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">product</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="s2">"STC"</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">product</span><span class="o">.</span><span class="n">simbio</span><span class="o">.</span><span class="n">stc</span><span class="o">.</span><span class="n">housekeeping</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">product</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="s2">"HRIC"</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">product</span><span class="o">.</span><span class="n">simbio</span><span class="o">.</span><span class="n">hric</span><span class="o">.</span><span class="n">general_parameters</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">product</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="s2">"VIHI"</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">product</span><span class="o">.</span><span class="n">simbio</span><span class="o">.</span><span class="n">vihi</span><span class="o">.</span><span class="n">frame_parameters</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Discipline-area metadata is available through <code class="docutils literal notranslate"><span class="pre">display</span></code>, <code class="docutils literal notranslate"><span class="pre">imaging</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">geometry</span></code>. Product links are available through <code class="docutils literal notranslate"><span class="pre">reference</span></code>. Numeric XML
+values preserve their units in companion <code class="docutils literal notranslate"><span class="pre">*_unit</span></code> fields.</p>
+</section>
+<section id="display-helpers">
+<h2>Display helpers<a class="headerlink" href="#display-helpers" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">summary()</span></code> returns a compact Rich panel. <code class="docutils literal notranslate"><span class="pre">show()</span></code> accepts selectors for
+the additional sections:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+    <span class="n">product</span><span class="o">.</span><span class="n">show</span><span class="p">(</span>
+        <span class="n">hk</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">detector</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">data_structure</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">filters</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">all_info</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">no_symbols</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Housekeeping and detector values are rendered as <code class="docutils literal notranslate"><span class="pre">parameter</span> <span class="pre">=</span> <span class="pre">value</span> <span class="pre">unit</span></code>.
+Geometry uses leaf attribute names and a compact two-column arrangement.</p>
+</section>
+<section id="vihi-segments">
+<h2>VIHI segments<a class="headerlink" href="#vihi-segments" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_segment_by_file()</span></code> is available only for VIHI products containing more
+than one data array. It returns the structure whose parent filename matches
+the requested file; it returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for single-array VIHI products and
+other channels.</p>
+</section>
+<section id="obsolete-preview-api">
+<h2>Obsolete preview API<a class="headerlink" href="#obsolete-preview-api" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">savePreview()</span></code> is retained temporarily for source compatibility. It prints
+an obsolescence warning and raises
+<a class="reference internal" href="simbioreader.html#SimbioReader.exceptions.DeprecatedMethodError" title="SimbioReader.exceptions.DeprecatedMethodError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimbioReader.exceptions.DeprecatedMethodError</span></code></a>. New code must not use
+this method.</p>
+</section>
+<section id="mission-date-queries">
+<h2>Mission date queries<a class="headerlink" href="#mission-date-queries" title="Link to this heading"></a></h2>
+<p>Phase, subphase and test lookups convert timestamps with a UTC offset to UTC
+before comparing them with mission intervals. Timestamps without an offset
+are interpreted as UTC. The Mercury First Images subphase is named
+<code class="docutils literal notranslate"><span class="pre">first_images</span></code>. Lookups also accept <code class="docutils literal notranslate"><span class="pre">fimgs</span></code> for compatibility.
+<code class="docutils literal notranslate"><span class="pre">get_test_by_subphase()</span></code> always returns a list of matching test keys.</p>
 </section>
 </section>
 
@@ -131,13 +196,13 @@ parsing and data flow.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="SimbioReader documentation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="tools.html" class="btn btn-neutral float-right" title="Tools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="class-map.html" class="btn btn-neutral float-right" title="Class map" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Romolo Politi.</p>
+    <p>&#169; Copyright 2024–2026, Romolo Politi.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

@@ -6,21 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLI &mdash; SimbioReader 0.9.3 documentation</title>
+  <title>CLI &mdash; SimbioReader 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=0e439607"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/documentation_options.js?v=fc837d61"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Reference" href="reference.html" />
-    <link rel="prev" title="Tools" href="tools.html" /> 
+    <link rel="next" title="API reference" href="reference.html" />
+    <link rel="prev" title="Class map" href="class-map.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -42,32 +42,19 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tools.html">Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="class-map.html">Class map</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">CLI</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#simbioreader">simbioReader</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#simbioinfo-filters">simbioInfo filters</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version">version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#about">about</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#phases">phases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#filters">filters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#info">info</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#simbioinfo-phases">simbioInfo phases</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id1">Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#simbioinfo-subphases">simbioInfo subphases</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id2">Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#simbioinfo-tests">simbioInfo tests</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#id3">Examples</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#mission-database-updates">Mission database updates</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="reference.html">Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">API reference</a></li>
 </ul>
 
         </div>
@@ -96,138 +83,73 @@
              
   <section id="cli">
 <h1>CLI<a class="headerlink" href="#cli" title="Link to this heading"></a></h1>
-<p>The package provides two command line tools for inspecting products and the bundled mission database.</p>
-<section id="simbioreader">
-<h2>simbioReader<a class="headerlink" href="#simbioreader" title="Link to this heading"></a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioReader<span class="w"> </span>sim_raw_sc_vihi_internal_cruise_ico6_2021-11-22_001.dat
+<p>The package exposes a single <code class="docutils literal notranslate"><span class="pre">simbioReader</span></code> command organized into
+subcommands. Running it without a subcommand displays the help.</p>
+<section id="version">
+<h2>version<a class="headerlink" href="#version" title="Link to this heading"></a></h2>
+<p>Display the installed code version and the compatible PSA and SIMBIO-SYS data
+models. Both values include the semantic version and coded identifier.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioReader<span class="w"> </span>version
 </pre></div>
 </div>
-<p>will show the main information about the product.</p>
-<p>Are avalaible some options:</p>
-<ul class="simple">
-<li><p><strong>--summarize</strong>, <strong>-s</strong> displays product, target and filter summaries for products with filter metadata</p></li>
-<li><p><strong>--debug</strong>, <strong>-d</strong> enables debug output</p></li>
-<li><p><strong>--verbose</strong>, <strong>-v</strong> enables verbose output</p></li>
-<li><p><strong>--all</strong> will display all the avilable information</p></li>
-<li><p><strong>--hk</strong> wil display also the housekeeping</p></li>
-<li><p><strong>--detector</strong> will display all the detector information</p></li>
-<li><p><strong>--data-structure</strong> will display the data structure of the file</p></li>
-<li><p><strong>--filters</strong> will display the information about the used filter if the data come from HRIC or STC, otherwise the option will be ignored</p></li>
-</ul>
-<p>For any details you can use the option <strong>--help</strong>.</p>
-<p>Use <code class="docutils literal notranslate"><span class="pre">simbioReader</span> <span class="pre">FILE</span> <span class="pre">--version</span></code> to display the software and data-model versions.
-An existing <code class="docutils literal notranslate"><span class="pre">FILE</span></code> is currently required even when requesting the version.</p>
 </section>
-<section id="simbioinfo-filters">
-<h2>simbioInfo filters<a class="headerlink" href="#simbioinfo-filters" title="Link to this heading"></a></h2>
-<p>The subcommand <strong>filters</strong> has an argument, the channel and an option <em>--name</em>.</p>
-<p>If the user provides only the channel, all the filters specific to that channel will be shown.
-If the user adds the -name option, only the selected filter will be displayed, if found.</p>
-<p>A description of argument and options coul be required using the option <strong>--help</strong></p>
-<section id="examples">
-<h3>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>filters<span class="w"> </span>hric
+<section id="about">
+<h2>about<a class="headerlink" href="#about" title="Link to this heading"></a></h2>
+<p>Display package metadata, author contact, description, and repository.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioReader<span class="w"> </span>about
 </pre></div>
 </div>
-<p>will show all the filters of the channel HRIC</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>filters<span class="w"> </span>hric<span class="w"> </span>--name<span class="w"> </span>pan-l
-</pre></div>
-</div>
-<p>will show the <em>HRIC</em> filter with the name <em>PAN-L</em></p>
-<p>A description of argument and options coul be required using the option <strong>--help</strong></p>
 </section>
+<section id="phases">
+<h2>phases<a class="headerlink" href="#phases" title="Link to this heading"></a></h2>
+<p>Display mission phases, subphases, and test campaigns. Use <code class="docutils literal notranslate"><span class="pre">--kind</span></code> to
+select <code class="docutils literal notranslate"><span class="pre">phases</span></code>, <code class="docutils literal notranslate"><span class="pre">subphases</span></code>, <code class="docutils literal notranslate"><span class="pre">tests</span></code>, or <code class="docutils literal notranslate"><span class="pre">all</span></code>. Results can be
+selected with <code class="docutils literal notranslate"><span class="pre">--date</span></code>, <code class="docutils literal notranslate"><span class="pre">--name</span></code>, <code class="docutils literal notranslate"><span class="pre">--phase</span></code>, and <code class="docutils literal notranslate"><span class="pre">--subphase</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioReader<span class="w"> </span>phases<span class="w"> </span>--kind<span class="w"> </span>phases
+simbioReader<span class="w"> </span>phases<span class="w"> </span>--kind<span class="w"> </span>subphases<span class="w"> </span>--date<span class="w"> </span><span class="m">2024</span>-04-08
+simbioReader<span class="w"> </span>phases<span class="w"> </span>--kind<span class="w"> </span>tests<span class="w"> </span>--subphase<span class="w"> </span>ico9
+</pre></div>
+</div>
 </section>
-<section id="simbioinfo-phases">
-<h2>simbioInfo phases<a class="headerlink" href="#simbioinfo-phases" title="Link to this heading"></a></h2>
-<p>The subcommand <strong>phases</strong> will display a table of all or filtered past mission phases.</p>
-<p>The options are:</p>
-<ul class="simple">
-<li><p><strong>--all</strong> Show all the past mission phases;</p></li>
-<li><p><strong>--date</strong> Show all the phases for the given date;</p></li>
-<li><p><strong>--name</strong> Show the phase with the given name.</p></li>
-</ul>
-<section id="id1">
-<h3>Examples<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>phases<span class="w"> </span>--all
+<section id="filters">
+<h2>filters<a class="headerlink" href="#filters" title="Link to this heading"></a></h2>
+<p>Display all HRIC or STC filters, or select one with <code class="docutils literal notranslate"><span class="pre">--name</span></code>. When
+<code class="docutils literal notranslate"><span class="pre">--name</span></code> is provided, the channel is optional and both instruments are
+searched. When neither channel nor name is provided, all filters from both
+instruments are displayed. Filter names and channel identifiers are
+case-insensitive; hyphens in kebab-case filter names are optional.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioReader<span class="w"> </span>filters
+simbioReader<span class="w"> </span>filters<span class="w"> </span>HRIC
+simbioReader<span class="w"> </span>filters<span class="w"> </span>STC<span class="w"> </span>--name<span class="w"> </span>PAN-L
+simbioReader<span class="w"> </span>filters<span class="w"> </span>--name<span class="w"> </span>pan-l
 </pre></div>
 </div>
-<p>will show all the past mission phases.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>phases<span class="w"> </span>--date<span class="w"> </span><span class="m">2024</span>-04-08
-</pre></div>
-</div>
-<p>will show the phase that include the day <em>2024-04-08</em>.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>phases<span class="w"> </span>--name<span class="w"> </span>necp
-</pre></div>
-</div>
-<p>will show the phase with the name <em>necp</em>.</p>
-<p>A description of argument and options coul be required using the option <strong>--help</strong></p>
 </section>
-</section>
-<section id="simbioinfo-subphases">
-<h2>simbioInfo subphases<a class="headerlink" href="#simbioinfo-subphases" title="Link to this heading"></a></h2>
-<p>The subcommand <strong>subphases</strong> will display a table of all or filtered past mission subphases.</p>
-<p>The options are:</p>
-<ul class="simple">
-<li><p><strong>--all</strong> Show all the past mission subphases;</p></li>
-<li><p><strong>--date</strong> Show all the subphases for the given date;</p></li>
-<li><p><strong>--name</strong> Show the subphase with the given name.</p></li>
-</ul>
-<section id="id2">
-<h3>Examples<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>subphases<span class="w"> </span>--all
-</pre></div>
-</div>
-<p>will show all the past mission subphases.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>subphases<span class="w"> </span>--date<span class="w"> </span><span class="m">2024</span>-04-08
-</pre></div>
-</div>
-<p>will show the subphase containing <em>2024-04-08</em>.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>subphases<span class="w"> </span>--name<span class="w"> </span>ico9
-</pre></div>
-</div>
-<p>will show the phase with the name <em>ico9</em>.</p>
-<p>A description of argument and options coul be required using the option <strong>--help</strong></p>
-</section>
-</section>
-<section id="simbioinfo-tests">
-<h2>simbioInfo tests<a class="headerlink" href="#simbioinfo-tests" title="Link to this heading"></a></h2>
-<p>The subcommand <strong>tests</strong> will display a table of all or filtered SIMBIO-SYS tests.</p>
-<p>The options are:</p>
-<ul class="simple">
-<li><p><strong>--all</strong> Show all the past SIMBIO-SYS tests;</p></li>
-<li><p><strong>--date</strong> Show all the SIMBIO-SYS tests for the given date;</p></li>
-<li><p><strong>--name</strong> Show the SIMBIO-SYS tests with the given name;</p></li>
-<li><p><strong>--phase</strong> Show the SIMBIO-SYS tests for the specific phase;</p></li>
-<li><p><strong>--subphase</strong> Show the SIMBIO-SYS tests for the specific subphase.</p></li>
-</ul>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The tests name are not unique. Please use the option <strong>--subphase</strong> togeter the option <strong>--name</strong></p>
-</div>
-<section id="id3">
-<h3>Examples<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>tests<span class="w"> </span>--all
-</pre></div>
-</div>
-<p>will show all the SIMBIO-SYS tests.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>tests<span class="w"> </span>-d<span class="w"> </span><span class="m">2024</span>-04-08<span class="se">\ </span><span class="m">2</span>:00:00
-</pre></div>
-</div>
-<p>will show the test that SIMBIO-SYS was performing at 2:00:00 on 2024-04-08, the <em>Interference Test</em> in the subphase <em>ico11</em></p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioInfo<span class="w"> </span>tests<span class="w"> </span>--name<span class="w"> </span>hric<span class="se">\ </span>functional<span class="w"> </span>--subphase<span class="w"> </span>ico9
-</pre></div>
-</div>
-<p>will show the test with the name that contain the string <em>hric functional</em> performed during the subphase <em>ico9</em></p>
-<p>A description of argument and options coul be required using the option <strong>--help</strong></p>
-</section>
-</section>
-<section id="mission-database-updates">
-<h2>Mission database updates<a class="headerlink" href="#mission-database-updates" title="Link to this heading"></a></h2>
-<p>Phases can contain multiple non-contiguous intervals; <code class="docutils literal notranslate"><span class="pre">phases</span> <span class="pre">--all</span></code> lists
-these intervals chronologically. The bundled <code class="docutils literal notranslate"><span class="pre">first_images</span></code> subphase and
-<code class="docutils literal notranslate"><span class="pre">first_images</span></code> test cover 2026-10-18 from 07:00:00 to 21:00:00.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">simbioInfo subphases --name first_images</span>
-<span class="go">simbioInfo tests --subphase first_images</span>
+<section id="info">
+<h2>info<a class="headerlink" href="#info" title="Link to this heading"></a></h2>
+<p>Read a specific PDS4 product. The command supports <code class="docutils literal notranslate"><span class="pre">--all</span></code>, <code class="docutils literal notranslate"><span class="pre">--hk</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--detector</span></code>, <code class="docutils literal notranslate"><span class="pre">--data-structure</span></code>, <code class="docutils literal notranslate"><span class="pre">--filters</span></code>, <code class="docutils literal notranslate"><span class="pre">--summarize</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--debug</span></code>, <code class="docutils literal notranslate"><span class="pre">--verbose</span></code>, and <code class="docutils literal notranslate"><span class="pre">--no-symbols</span></code>. Measurement units use
+symbols by default; <code class="docutils literal notranslate"><span class="pre">--no-symbols</span></code> preserves the names found in the XML
+label.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--imaging</span></code>, <code class="docutils literal notranslate"><span class="pre">--display</span></code>, <code class="docutils literal notranslate"><span class="pre">--geometry</span></code>, and <code class="docutils literal notranslate"><span class="pre">--references</span></code> to
+select individual panels alongside general product and target information.
+The flags can be combined. References are shown in separate internal and
+external tables. Associated products are labeled as housekeeping or geometry
+when their LID contains the corresponding <code class="docutils literal notranslate"><span class="pre">hk</span></code> or <code class="docutils literal notranslate"><span class="pre">geometry</span></code> token.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">--hk</span></code> is selected, the output includes both the typed instrument
+housekeeping values and the loaded CSV housekeeping table. For CSVs with
+multiple rows, the table shows the first, middle and last sample for each
+parameter. With an even row count, the middle column uses the later of the two
+central rows. Housekeeping and
+detector rows use the <code class="docutils literal notranslate"><span class="pre">parameter</span> <span class="pre">=</span> <span class="pre">value</span> <span class="pre">unit</span></code> convention. Geometry groups
+fields by section, with separate headings for footprint corners and vectors.
+Imaging groups optional Downsampling fields and lists temperatures by sensor.
+Use <code class="docutils literal notranslate"><span class="pre">--verbose</span></code> for file discovery and <code class="docutils literal notranslate"><span class="pre">--debug</span></code> for metadata diagnostics.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simbioReader<span class="w"> </span>info<span class="w"> </span>product.lblx<span class="w"> </span>--all
+simbioReader<span class="w"> </span>info<span class="w"> </span>product.lblx<span class="w"> </span>--display<span class="w"> </span>--geometry
+simbioReader<span class="w"> </span>info<span class="w"> </span>product.lblx<span class="w"> </span>--references
+simbioReader<span class="w"> </span>info<span class="w"> </span>product.dat<span class="w"> </span>--summarize
 </pre></div>
 </div>
 </section>
@@ -237,14 +159,14 @@ these intervals chronologically. The bundled <code class="docutils literal notra
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="tools.html" class="btn btn-neutral float-left" title="Tools" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="reference.html" class="btn btn-neutral float-right" title="Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="class-map.html" class="btn btn-neutral float-left" title="Class map" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="reference.html" class="btn btn-neutral float-right" title="API reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Romolo Politi.</p>
+    <p>&#169; Copyright 2024–2026, Romolo Politi.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

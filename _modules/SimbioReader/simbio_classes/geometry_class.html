@@ -1,0 +1,713 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimbioReader.simbio_classes.geometry_class &mdash; SimbioReader 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            SimbioReader
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../class-map.html">Class map</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">SimbioReader</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">SimbioReader.simbio_classes.geometry_class</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for SimbioReader.simbio_classes.geometry_class</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">lxml.etree</span><span class="w"> </span><span class="kn">import</span> <span class="n">_Element</span>
+
+
+<div class="viewcode-block" id="BodyIdentification">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.BodyIdentification">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BodyIdentification</span><span class="p">:</span>
+    <span class="n">body_spice_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="ReferenceFrame">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.ReferenceFrame">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ReferenceFrame</span><span class="p">:</span>
+    <span class="n">frame_spice_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="GeometryDisplay">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.GeometryDisplay">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GeometryDisplay</span><span class="p">:</span>
+    <span class="n">local_identifier_reference</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">local_reference_type</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">horizontal_display_axis</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">horizontal_display_direction</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">vertical_display_axis</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">vertical_display_direction</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">central_body</span><span class="p">:</span> <span class="n">BodyIdentification</span>
+    <span class="n">target</span><span class="p">:</span> <span class="n">BodyIdentification</span>
+    <span class="n">right_ascension_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">right_ascension_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">declination_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">declination_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">celestial_north_clock_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">celestial_north_clock_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">reference_frame</span><span class="p">:</span> <span class="n">ReferenceFrame</span></div>
+
+
+
+<div class="viewcode-block" id="CoordinateSystem">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.CoordinateSystem">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CoordinateSystem</span><span class="p">:</span>
+    <span class="n">coordinate_system_type</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">origin</span><span class="p">:</span> <span class="n">BodyIdentification</span>
+    <span class="n">reference_frame</span><span class="p">:</span> <span class="n">ReferenceFrame</span></div>
+
+
+
+<div class="viewcode-block" id="OrbiterIdentification">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.OrbiterIdentification">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">OrbiterIdentification</span><span class="p">:</span>
+    <span class="n">central_body</span><span class="p">:</span> <span class="n">BodyIdentification</span>
+    <span class="n">target</span><span class="p">:</span> <span class="n">BodyIdentification</span>
+    <span class="n">coordinate_system</span><span class="p">:</span> <span class="n">CoordinateSystem</span></div>
+
+
+
+<div class="viewcode-block" id="PixelDimensions">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.PixelDimensions">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PixelDimensions</span><span class="p">:</span>
+    <span class="n">field_of_view_method</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">reference_location</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">horizontal_pixel_footprint</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">horizontal_pixel_footprint_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">vertical_pixel_footprint</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">vertical_pixel_footprint_unit</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="GeometryDistances">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.GeometryDistances">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GeometryDistances</span><span class="p">:</span>
+    <span class="n">target_heliocentric_distance</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">target_heliocentric_distance_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">spacecraft_target_center_distance</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">spacecraft_target_center_distance_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">spacecraft_target_boresight_intercept_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">spacecraft_target_boresight_intercept_distance_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="PixelIntercept">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.PixelIntercept">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PixelIntercept</span><span class="p">:</span>
+    <span class="n">reference_pixel_location</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">vertical_coordinate_pixel</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">vertical_coordinate_pixel_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">horizontal_coordinate_pixel</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">horizontal_coordinate_pixel_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">latitude</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">latitude_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">longitude</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">longitude_unit</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="SurfaceGeometry">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.SurfaceGeometry">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SurfaceGeometry</span><span class="p">:</span>
+    <span class="n">footprint_vertices</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">PixelIntercept</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">subsolar_latitude</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">subsolar_latitude_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">subsolar_longitude</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">subsolar_longitude_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">subspacecraft_latitude</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">subspacecraft_latitude_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">subspacecraft_longitude</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">subspacecraft_longitude_unit</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="IlluminationGeometry">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.IlluminationGeometry">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">IlluminationGeometry</span><span class="p">:</span>
+    <span class="n">minimum_emission_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">minimum_emission_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">maximum_emission_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">maximum_emission_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">minimum_incidence_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">minimum_incidence_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">maximum_incidence_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">maximum_incidence_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">minimum_phase_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">minimum_phase_angle_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">maximum_phase_angle</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">maximum_phase_angle_unit</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="CartesianPositionVector">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.CartesianPositionVector">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CartesianPositionVector</span><span class="p">:</span>
+    <span class="n">x</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">x_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">y</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">y_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">z</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">z_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">light_time_correction_applied</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="CartesianVelocityVector">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.CartesianVelocityVector">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CartesianVelocityVector</span><span class="p">:</span>
+    <span class="n">x</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">x_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">y</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">y_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">z</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">z_unit</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">light_time_correction_applied</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="GeometryVectors">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.GeometryVectors">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GeometryVectors</span><span class="p">:</span>
+    <span class="n">earth_to_spacecraft</span><span class="p">:</span> <span class="n">CartesianPositionVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">spacecraft_to_target</span><span class="p">:</span> <span class="n">CartesianPositionVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">sun_to_spacecraft</span><span class="p">:</span> <span class="n">CartesianPositionVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">sun_to_target</span><span class="p">:</span> <span class="n">CartesianPositionVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">spacecraft_relative_to_earth</span><span class="p">:</span> <span class="n">CartesianVelocityVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">spacecraft_relative_to_sun</span><span class="p">:</span> <span class="n">CartesianVelocityVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">spacecraft_relative_to_target</span><span class="p">:</span> <span class="n">CartesianVelocityVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="GeometryOrbiter">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.GeometryOrbiter">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GeometryOrbiter</span><span class="p">:</span>
+    <span class="n">reference_time_utc</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="n">identification</span><span class="p">:</span> <span class="n">OrbiterIdentification</span>
+    <span class="n">pixel_dimensions</span><span class="p">:</span> <span class="n">PixelDimensions</span>
+    <span class="n">distances</span><span class="p">:</span> <span class="n">GeometryDistances</span>
+    <span class="n">surface</span><span class="p">:</span> <span class="n">SurfaceGeometry</span>
+    <span class="n">illumination</span><span class="p">:</span> <span class="n">IlluminationGeometry</span>
+    <span class="n">vectors</span><span class="p">:</span> <span class="n">GeometryVectors</span></div>
+
+
+
+<div class="viewcode-block" id="Geometry">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.Geometry">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Geometry</span><span class="p">:</span>
+    <span class="n">kernel_type</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">spice_kernel_file_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">image_display</span><span class="p">:</span> <span class="n">GeometryDisplay</span>
+    <span class="n">orbiter</span><span class="p">:</span> <span class="n">GeometryOrbiter</span>
+
+<div class="viewcode-block" id="Geometry.from_xml">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.geometry_class.Geometry.from_xml">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_xml</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">element</span><span class="p">:</span> <span class="n">_Element</span><span class="p">,</span>
+        <span class="n">namespaces</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Geometry</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build geometry metadata from the PDS discipline-area XML."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">_Element</span> <span class="o">=</span> <span class="n">element</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span>
+                <span class="n">context</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">)</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">value</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing geometry XML value at </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">value</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">unit</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">_Element</span> <span class="o">=</span> <span class="n">element</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/@unit"</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">body</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">_Element</span> <span class="o">=</span> <span class="n">element</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BodyIdentification</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">BodyIdentification</span><span class="p">(</span>
+                <span class="n">body_spice_name</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/geom:body_spice_name[1]"</span><span class="p">,</span> <span class="n">context</span>
+                <span class="p">),</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/geom:name[1]"</span><span class="p">,</span> <span class="n">context</span><span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">frame</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">_Element</span> <span class="o">=</span> <span class="n">element</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ReferenceFrame</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ReferenceFrame</span><span class="p">(</span>
+                <span class="n">frame_spice_name</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/geom:frame_spice_name[1]"</span><span class="p">,</span> <span class="n">context</span>
+                <span class="p">),</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/geom:name[1]"</span><span class="p">,</span> <span class="n">context</span><span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="n">display_path</span> <span class="o">=</span> <span class="s2">"geom:Image_Display_Geometry[1]"</span>
+        <span class="n">display_direction</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_path</span><span class="si">}</span><span class="s2">/geom:Display_Direction[1]"</span>
+        <span class="n">orientation</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_path</span><span class="si">}</span><span class="s2">/geom:Object_Orientation_RA_Dec[1]"</span>
+        <span class="n">orbiter_path</span> <span class="o">=</span> <span class="s2">"geom:Geometry_Orbiter[1]"</span>
+        <span class="n">identification_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orbiter_path</span><span class="si">}</span><span class="s2">/geom:Orbiter_Identification[1]"</span>
+        <span class="p">)</span>
+        <span class="n">coordinate_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">identification_path</span><span class="si">}</span><span class="s2">/geom:Coordinate_System_Identification[1]"</span>
+        <span class="p">)</span>
+        <span class="n">pixel_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orbiter_path</span><span class="si">}</span><span class="s2">/geom:Pixel_Dimensions[1]"</span>
+        <span class="n">projected_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pixel_path</span><span class="si">}</span><span class="s2">/geom:Pixel_Size_Projected[1]"</span>
+        <span class="n">distances_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orbiter_path</span><span class="si">}</span><span class="s2">/geom:Distances[1]/geom:Distances_Specific[1]"</span>
+        <span class="p">)</span>
+        <span class="n">surface_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orbiter_path</span><span class="si">}</span><span class="s2">/geom:Surface_Geometry[1]/"</span>
+            <span class="s2">"geom:Surface_Geometry_Specific[1]"</span>
+        <span class="p">)</span>
+        <span class="n">illumination_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orbiter_path</span><span class="si">}</span><span class="s2">/geom:Illumination_Geometry[1]/"</span>
+            <span class="s2">"geom:Illumination_Min_Max[1]"</span>
+        <span class="p">)</span>
+        <span class="n">intercepts</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:Footprint_Vertices[1]/"</span>
+            <span class="s2">"geom:Pixel_Intercept"</span><span class="p">,</span>
+            <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">image_display</span> <span class="o">=</span> <span class="n">GeometryDisplay</span><span class="p">(</span>
+            <span class="n">local_identifier_reference</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_path</span><span class="si">}</span><span class="s2">/pds:Local_Internal_Reference[1]/"</span>
+                <span class="s2">"pds:local_identifier_reference[1]"</span>
+            <span class="p">),</span>
+            <span class="n">local_reference_type</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_path</span><span class="si">}</span><span class="s2">/pds:Local_Internal_Reference[1]/"</span>
+                <span class="s2">"pds:local_reference_type[1]"</span>
+            <span class="p">),</span>
+            <span class="n">horizontal_display_axis</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_direction</span><span class="si">}</span><span class="s2">/geom:horizontal_display_axis[1]"</span>
+            <span class="p">),</span>
+            <span class="n">horizontal_display_direction</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_direction</span><span class="si">}</span><span class="s2">/geom:horizontal_display_direction[1]"</span>
+            <span class="p">),</span>
+            <span class="n">vertical_display_axis</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_direction</span><span class="si">}</span><span class="s2">/geom:vertical_display_axis[1]"</span>
+            <span class="p">),</span>
+            <span class="n">vertical_display_direction</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_direction</span><span class="si">}</span><span class="s2">/geom:vertical_display_direction[1]"</span>
+            <span class="p">),</span>
+            <span class="n">central_body</span><span class="o">=</span><span class="n">body</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_path</span><span class="si">}</span><span class="s2">/geom:Central_Body_Identification[1]"</span>
+            <span class="p">),</span>
+            <span class="n">target</span><span class="o">=</span><span class="n">body</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">display_path</span><span class="si">}</span><span class="s2">/geom:Geometry_Target_Identification[1]"</span>
+            <span class="p">),</span>
+            <span class="n">right_ascension_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">/geom:right_ascension_angle[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">right_ascension_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">/geom:right_ascension_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">declination_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">/geom:declination_angle[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">declination_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">/geom:declination_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">celestial_north_clock_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">/geom:celestial_north_clock_angle[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">celestial_north_clock_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">/geom:celestial_north_clock_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">reference_frame</span><span class="o">=</span><span class="n">frame</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">/geom:Reference_Frame_Identification[1]"</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">coordinate_system</span> <span class="o">=</span> <span class="n">CoordinateSystem</span><span class="p">(</span>
+            <span class="n">coordinate_system_type</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">coordinate_path</span><span class="si">}</span><span class="s2">/geom:coordinate_system_type[1]"</span>
+            <span class="p">),</span>
+            <span class="n">origin</span><span class="o">=</span><span class="n">body</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">coordinate_path</span><span class="si">}</span><span class="s2">/"</span>
+                <span class="s2">"geom:Coordinate_System_Origin_Identification[1]"</span>
+            <span class="p">),</span>
+            <span class="n">reference_frame</span><span class="o">=</span><span class="n">frame</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">coordinate_path</span><span class="si">}</span><span class="s2">/geom:Reference_Frame_Identification[1]"</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">identification</span> <span class="o">=</span> <span class="n">OrbiterIdentification</span><span class="p">(</span>
+            <span class="n">central_body</span><span class="o">=</span><span class="n">body</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">identification_path</span><span class="si">}</span><span class="s2">/"</span>
+                <span class="s2">"geom:Central_Body_Identification[1]"</span>
+            <span class="p">),</span>
+            <span class="n">target</span><span class="o">=</span><span class="n">body</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">identification_path</span><span class="si">}</span><span class="s2">/"</span>
+                <span class="s2">"geom:Geometry_Target_Identification[1]"</span>
+            <span class="p">),</span>
+            <span class="n">coordinate_system</span><span class="o">=</span><span class="n">coordinate_system</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">pixel_dimensions</span> <span class="o">=</span> <span class="n">PixelDimensions</span><span class="p">(</span>
+            <span class="n">field_of_view_method</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pixel_path</span><span class="si">}</span><span class="s2">/geom:pixel_field_of_view_method[1]"</span>
+            <span class="p">),</span>
+            <span class="n">reference_location</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">projected_path</span><span class="si">}</span><span class="s2">/geom:reference_location[1]"</span>
+            <span class="p">),</span>
+            <span class="n">horizontal_pixel_footprint</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">projected_path</span><span class="si">}</span><span class="s2">/"</span>
+                    <span class="s2">"geom:horizontal_pixel_footprint[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">horizontal_pixel_footprint_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">projected_path</span><span class="si">}</span><span class="s2">/geom:horizontal_pixel_footprint[1]"</span>
+            <span class="p">),</span>
+            <span class="n">vertical_pixel_footprint</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">projected_path</span><span class="si">}</span><span class="s2">/geom:vertical_pixel_footprint[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">vertical_pixel_footprint_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">projected_path</span><span class="si">}</span><span class="s2">/geom:vertical_pixel_footprint[1]"</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="c1"># A boresight can miss the target, so the distance element is optional.</span>
+        <span class="n">intercept_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">distances_path</span><span class="si">}</span><span class="s2">/geom:spacecraft_target_boresight_intercept_distance[1]"</span>
+        <span class="p">)</span>
+        <span class="n">has_intercept</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">element</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="n">intercept_path</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">))</span>
+        <span class="n">distances</span> <span class="o">=</span> <span class="n">GeometryDistances</span><span class="p">(</span>
+            <span class="n">target_heliocentric_distance</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">distances_path</span><span class="si">}</span><span class="s2">/"</span>
+                    <span class="s2">"geom:target_heliocentric_distance[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">target_heliocentric_distance_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">distances_path</span><span class="si">}</span><span class="s2">/geom:target_heliocentric_distance[1]"</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_target_center_distance</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">distances_path</span><span class="si">}</span><span class="s2">/"</span>
+                    <span class="s2">"geom:spacecraft_target_center_distance[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_target_center_distance_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">distances_path</span><span class="si">}</span><span class="s2">/"</span>
+                <span class="s2">"geom:spacecraft_target_center_distance[1]"</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_target_boresight_intercept_distance</span><span class="o">=</span><span class="p">(</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="n">intercept_path</span><span class="p">))</span> <span class="k">if</span> <span class="n">has_intercept</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_target_boresight_intercept_distance_unit</span><span class="o">=</span><span class="p">(</span>
+                <span class="n">unit</span><span class="p">(</span><span class="n">intercept_path</span><span class="p">)</span> <span class="k">if</span> <span class="n">has_intercept</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">surface</span> <span class="o">=</span> <span class="n">SurfaceGeometry</span><span class="p">(</span>
+            <span class="n">footprint_vertices</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span>
+                <span class="n">PixelIntercept</span><span class="p">(</span>
+                    <span class="n">reference_pixel_location</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                        <span class="s2">"geom:reference_pixel_location[1]"</span><span class="p">,</span> <span class="n">item</span>
+                    <span class="p">),</span>
+                    <span class="n">vertical_coordinate_pixel</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span>
+                        <span class="n">text</span><span class="p">(</span>
+                            <span class="s2">"geom:Reference_Pixel[1]/"</span>
+                            <span class="s2">"geom:vertical_coordinate_pixel[1]"</span><span class="p">,</span>
+                            <span class="n">item</span><span class="p">,</span>
+                        <span class="p">)</span>
+                    <span class="p">),</span>
+                    <span class="n">vertical_coordinate_pixel_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                        <span class="s2">"geom:Reference_Pixel[1]/"</span>
+                        <span class="s2">"geom:vertical_coordinate_pixel[1]"</span><span class="p">,</span>
+                        <span class="n">item</span><span class="p">,</span>
+                    <span class="p">),</span>
+                    <span class="n">horizontal_coordinate_pixel</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span>
+                        <span class="n">text</span><span class="p">(</span>
+                            <span class="s2">"geom:Reference_Pixel[1]/"</span>
+                            <span class="s2">"geom:horizontal_coordinate_pixel[1]"</span><span class="p">,</span>
+                            <span class="n">item</span><span class="p">,</span>
+                        <span class="p">)</span>
+                    <span class="p">),</span>
+                    <span class="n">horizontal_coordinate_pixel_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                        <span class="s2">"geom:Reference_Pixel[1]/"</span>
+                        <span class="s2">"geom:horizontal_coordinate_pixel[1]"</span><span class="p">,</span>
+                        <span class="n">item</span><span class="p">,</span>
+                    <span class="p">),</span>
+                    <span class="n">latitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:pixel_latitude[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                    <span class="n">latitude_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:pixel_latitude[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                    <span class="n">longitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:pixel_longitude[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                    <span class="n">longitude_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:pixel_longitude[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                <span class="p">)</span>
+                <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">intercepts</span>
+            <span class="p">),</span>
+            <span class="n">subsolar_latitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subsolar_latitude[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">subsolar_latitude_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subsolar_latitude[1]"</span>
+            <span class="p">),</span>
+            <span class="n">subsolar_longitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subsolar_longitude[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">subsolar_longitude_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subsolar_longitude[1]"</span>
+            <span class="p">),</span>
+            <span class="n">subspacecraft_latitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subspacecraft_latitude[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">subspacecraft_latitude_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subspacecraft_latitude[1]"</span>
+            <span class="p">),</span>
+            <span class="n">subspacecraft_longitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subspacecraft_longitude[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">subspacecraft_longitude_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">surface_path</span><span class="si">}</span><span class="s2">/geom:subspacecraft_longitude[1]"</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">illumination</span> <span class="o">=</span> <span class="n">IlluminationGeometry</span><span class="p">(</span>
+            <span class="n">minimum_emission_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:minimum_emission_angle[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">minimum_emission_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:minimum_emission_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">maximum_emission_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:maximum_emission_angle[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">maximum_emission_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:maximum_emission_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">minimum_incidence_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:minimum_incidence_angle[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">minimum_incidence_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:minimum_incidence_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">maximum_incidence_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:maximum_incidence_angle[1]"</span>
+                <span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">maximum_incidence_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:maximum_incidence_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">minimum_phase_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:minimum_phase_angle[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">minimum_phase_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:minimum_phase_angle[1]"</span>
+            <span class="p">),</span>
+            <span class="n">maximum_phase_angle</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span>
+                <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:maximum_phase_angle[1]"</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="n">maximum_phase_angle_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">illumination_path</span><span class="si">}</span><span class="s2">/geom:maximum_phase_angle[1]"</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">vectors_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orbiter_path</span><span class="si">}</span><span class="s2">/geom:Vectors[1]/"</span>
+            <span class="s2">"geom:Vectors_Cartesian_Specific[1]"</span>
+        <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">position_vector</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CartesianPositionVector</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">vectors_path</span><span class="si">}</span><span class="s2">/geom:</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">[1]"</span>
+            <span class="n">items</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">items</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">item</span> <span class="o">=</span> <span class="n">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">return</span> <span class="n">CartesianPositionVector</span><span class="p">(</span>
+                <span class="n">x</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:x_position[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                <span class="n">x_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:x_position[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                <span class="n">y</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:y_position[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                <span class="n">y_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:y_position[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                <span class="n">z</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:z_position[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                <span class="n">z_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:z_position[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                <span class="n">light_time_correction_applied</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                    <span class="s2">"geom:light_time_correction_applied[1]"</span><span class="p">,</span>
+                    <span class="n">item</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">velocity_vector</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CartesianVelocityVector</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">vectors_path</span><span class="si">}</span><span class="s2">/geom:</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">[1]"</span>
+            <span class="n">items</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">items</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">item</span> <span class="o">=</span> <span class="n">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">return</span> <span class="n">CartesianVelocityVector</span><span class="p">(</span>
+                <span class="n">x</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:x_velocity[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                <span class="n">x_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:x_velocity[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                <span class="n">y</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:y_velocity[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                <span class="n">y_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:y_velocity[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                <span class="n">z</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">text</span><span class="p">(</span><span class="s2">"geom:z_velocity[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">)),</span>
+                <span class="n">z_unit</span><span class="o">=</span><span class="n">unit</span><span class="p">(</span><span class="s2">"geom:z_velocity[1]"</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span>
+                <span class="n">light_time_correction_applied</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                    <span class="s2">"geom:light_time_correction_applied[1]"</span><span class="p">,</span>
+                    <span class="n">item</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="n">vectors</span> <span class="o">=</span> <span class="n">GeometryVectors</span><span class="p">(</span>
+            <span class="n">earth_to_spacecraft</span><span class="o">=</span><span class="n">position_vector</span><span class="p">(</span>
+                <span class="s2">"Vector_Cartesian_Position_Earth_To_Spacecraft"</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_to_target</span><span class="o">=</span><span class="n">position_vector</span><span class="p">(</span>
+                <span class="s2">"Vector_Cartesian_Position_Spacecraft_To_Target"</span>
+            <span class="p">),</span>
+            <span class="n">sun_to_spacecraft</span><span class="o">=</span><span class="n">position_vector</span><span class="p">(</span>
+                <span class="s2">"Vector_Cartesian_Position_Sun_To_Spacecraft"</span>
+            <span class="p">),</span>
+            <span class="n">sun_to_target</span><span class="o">=</span><span class="n">position_vector</span><span class="p">(</span>
+                <span class="s2">"Vector_Cartesian_Position_Sun_To_Target"</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_relative_to_earth</span><span class="o">=</span><span class="n">velocity_vector</span><span class="p">(</span>
+                <span class="s2">"Vector_Cartesian_Velocity_Spacecraft_Relative_To_Earth"</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_relative_to_sun</span><span class="o">=</span><span class="n">velocity_vector</span><span class="p">(</span>
+                <span class="s2">"Vector_Cartesian_Velocity_Spacecraft_Relative_To_Sun"</span>
+            <span class="p">),</span>
+            <span class="n">spacecraft_relative_to_target</span><span class="o">=</span><span class="n">velocity_vector</span><span class="p">(</span>
+                <span class="s2">"Vector_Cartesian_Velocity_Spacecraft_Relative_To_Target"</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">reference_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span>
+            <span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">orbiter_path</span><span class="si">}</span><span class="s2">/geom:geometry_reference_time_utc[1]"</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span> <span class="s2">"+00:00"</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">spice_path</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"geom:SPICE_Kernel_Files[1]/"</span>
+            <span class="s2">"geom:SPICE_Kernel_Identification[1]"</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+            <span class="n">kernel_type</span><span class="o">=</span><span class="n">text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spice_path</span><span class="si">}</span><span class="s2">/geom:kernel_type[1]"</span><span class="p">),</span>
+            <span class="n">spice_kernel_file_name</span><span class="o">=</span><span class="n">text</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spice_path</span><span class="si">}</span><span class="s2">/geom:spice_kernel_file_name[1]"</span>
+            <span class="p">),</span>
+            <span class="n">image_display</span><span class="o">=</span><span class="n">image_display</span><span class="p">,</span>
+            <span class="n">orbiter</span><span class="o">=</span><span class="n">GeometryOrbiter</span><span class="p">(</span>
+                <span class="n">reference_time_utc</span><span class="o">=</span><span class="n">reference_time</span><span class="p">,</span>
+                <span class="n">identification</span><span class="o">=</span><span class="n">identification</span><span class="p">,</span>
+                <span class="n">pixel_dimensions</span><span class="o">=</span><span class="n">pixel_dimensions</span><span class="p">,</span>
+                <span class="n">distances</span><span class="o">=</span><span class="n">distances</span><span class="p">,</span>
+                <span class="n">surface</span><span class="o">=</span><span class="n">surface</span><span class="p">,</span>
+                <span class="n">illumination</span><span class="o">=</span><span class="n">illumination</span><span class="p">,</span>
+                <span class="n">vectors</span><span class="o">=</span><span class="n">vectors</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024–2026, Romolo Politi.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

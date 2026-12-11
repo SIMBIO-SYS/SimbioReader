@@ -6,21 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SimbioReader &mdash; SimbioReader 0.9.3 documentation</title>
+  <title>SimbioReader &mdash; SimbioReader 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=0e439607"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/documentation_options.js?v=fc837d61"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="simbioInfo" href="simbioinfo.html" />
-    <link rel="prev" title="Reference" href="reference.html" /> 
+    <link rel="next" title="Typed metadata models" href="models.html" />
+    <link rel="prev" title="API reference" href="reference.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -42,14 +42,66 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tools.html">Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="class-map.html">Class map</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cli.html">CLI</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="reference.html">Reference</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">SimbioReader</a></li>
-<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html">simbioInfo</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="reference.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">SimbioReader</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#SimbioReader.SimbioReader"><code class="docutils literal notranslate"><span class="pre">SimbioReader</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.channel"><code class="docutils literal notranslate"><span class="pre">SimbioReader.channel</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.console"><code class="docutils literal notranslate"><span class="pre">SimbioReader.console</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.csv_data"><code class="docutils literal notranslate"><span class="pre">SimbioReader.csv_data</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.csv_file"><code class="docutils literal notranslate"><span class="pre">SimbioReader.csv_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.cube_data"><code class="docutils literal notranslate"><span class="pre">SimbioReader.cube_data</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.cube_file"><code class="docutils literal notranslate"><span class="pre">SimbioReader.cube_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.data_arrays"><code class="docutils literal notranslate"><span class="pre">SimbioReader.data_arrays</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.debug"><code class="docutils literal notranslate"><span class="pre">SimbioReader.debug</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.display"><code class="docutils literal notranslate"><span class="pre">SimbioReader.display</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.frame_binning"><code class="docutils literal notranslate"><span class="pre">SimbioReader.frame_binning</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.geocube"><code class="docutils literal notranslate"><span class="pre">SimbioReader.geocube</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.geometry"><code class="docutils literal notranslate"><span class="pre">SimbioReader.geometry</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.get_segment_by_file"><code class="docutils literal notranslate"><span class="pre">SimbioReader.get_segment_by_file()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.image_data"><code class="docutils literal notranslate"><span class="pre">SimbioReader.image_data</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.image_file"><code class="docutils literal notranslate"><span class="pre">SimbioReader.image_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.imaging"><code class="docutils literal notranslate"><span class="pre">SimbioReader.imaging</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.info"><code class="docutils literal notranslate"><span class="pre">SimbioReader.info()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.information_model_version"><code class="docutils literal notranslate"><span class="pre">SimbioReader.information_model_version</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.lblx_file"><code class="docutils literal notranslate"><span class="pre">SimbioReader.lblx_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.lid"><code class="docutils literal notranslate"><span class="pre">SimbioReader.lid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.lvid"><code class="docutils literal notranslate"><span class="pre">SimbioReader.lvid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.mission_phase"><code class="docutils literal notranslate"><span class="pre">SimbioReader.mission_phase</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.pdsLabel"><code class="docutils literal notranslate"><span class="pre">SimbioReader.pdsLabel</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.processing_level"><code class="docutils literal notranslate"><span class="pre">SimbioReader.processing_level</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.reference"><code class="docutils literal notranslate"><span class="pre">SimbioReader.reference</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.savePreview"><code class="docutils literal notranslate"><span class="pre">SimbioReader.savePreview()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.show"><code class="docutils literal notranslate"><span class="pre">SimbioReader.show()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.simbio"><code class="docutils literal notranslate"><span class="pre">SimbioReader.simbio</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.software_context"><code class="docutils literal notranslate"><span class="pre">SimbioReader.software_context</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.summary"><code class="docutils literal notranslate"><span class="pre">SimbioReader.summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.target"><code class="docutils literal notranslate"><span class="pre">SimbioReader.target</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.time_coordinates"><code class="docutils literal notranslate"><span class="pre">SimbioReader.time_coordinates</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.title"><code class="docutils literal notranslate"><span class="pre">SimbioReader.title</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.verbosity"><code class="docutils literal notranslate"><span class="pre">SimbioReader.verbosity</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.SimbioReader.version_id"><code class="docutils literal notranslate"><span class="pre">SimbioReader.version_id</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#supporting-value-objects">Supporting value objects</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.sr.TimeCoordinates"><code class="docutils literal notranslate"><span class="pre">TimeCoordinates</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.sr.Target"><code class="docutils literal notranslate"><span class="pre">Target</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.sr.SoftwareContext"><code class="docutils literal notranslate"><span class="pre">SoftwareContext</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-SimbioReader.exceptions">Exceptions</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.exceptions.DeprecatedMethodError"><code class="docutils literal notranslate"><span class="pre">DeprecatedMethodError</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#SimbioReader.exceptions.LoadingError"><code class="docutils literal notranslate"><span class="pre">LoadingError</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Typed metadata models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html">Mission reference data</a></li>
 </ul>
 </li>
 </ul>
@@ -68,7 +120,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="reference.html">Reference</a></li>
+          <li class="breadcrumb-item"><a href="reference.html">API reference</a></li>
       <li class="breadcrumb-item active">SimbioReader</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/simbioreader.rst.txt" rel="nofollow"> View page source</a>
@@ -81,21 +133,304 @@
              
   <section id="simbioreader">
 <h1>SimbioReader<a class="headerlink" href="#simbioreader" title="Link to this heading"></a></h1>
-<p>The SimbioReader is a package to read PDS4 Label and data file for SIMBIO-SYS instrument suite on-board the ESA mission BepiColombo.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">SimbioReader.</span></span><span class="sig-name descname"><span class="pre">SimbioReader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">debug</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">rich.console.Console</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updateCheck</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/SimbioReader/sr.html#SimbioReader"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.SimbioReader" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.channel">
+<span class="sig-name descname"><span class="pre">channel</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="models.html#SimbioReader.simbio_classes.simbio_class.INSTRUMENT" title="SimbioReader.simbio_classes.simbio_class.INSTRUMENT"><span class="pre">INSTRUMENT</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.channel" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.console">
+<span class="sig-name descname"><span class="pre">console</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Console</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.console" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.csv_data">
+<span class="sig-name descname"><span class="pre">csv_data</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">TableStructure</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.csv_data" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.csv_file">
+<span class="sig-name descname"><span class="pre">csv_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Path</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.csv_file" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.cube_data">
+<span class="sig-name descname"><span class="pre">cube_data</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ArrayStructure</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.cube_data" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.cube_file">
+<span class="sig-name descname"><span class="pre">cube_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Path</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.cube_file" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.data_arrays">
+<span class="sig-name descname"><span class="pre">data_arrays</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ArrayStructure</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#SimbioReader.SimbioReader.data_arrays" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.debug">
+<span class="sig-name descname"><span class="pre">debug</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.debug" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.display">
+<span class="sig-name descname"><span class="pre">display</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="models.html#SimbioReader.simbio_classes.display_class.Display" title="SimbioReader.simbio_classes.display_class.Display"><span class="pre">Display</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.display" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.frame_binning">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">frame_binning</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.frame_binning" title="Link to this definition"></a></dt>
+<dd><p>Return the VIHI frame summing factor from the product label.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.geocube">
+<span class="sig-name descname"><span class="pre">geocube</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">GeoCube</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.geocube" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.geometry">
+<span class="sig-name descname"><span class="pre">geometry</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="models.html#SimbioReader.simbio_classes.geometry_class.Geometry" title="SimbioReader.simbio_classes.geometry_class.Geometry"><span class="pre">Geometry</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.geometry" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.get_segment_by_file">
+<span class="sig-name descname"><span class="pre">get_segment_by_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ArrayStructure</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/SimbioReader/sr.html#SimbioReader.get_segment_by_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.SimbioReader.get_segment_by_file" title="Link to this definition"></a></dt>
+<dd><p>Return a VIHI array by data-file name for multi-array products.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.image_data">
+<span class="sig-name descname"><span class="pre">image_data</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ArrayStructure</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.image_data" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.image_file">
+<span class="sig-name descname"><span class="pre">image_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Path</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.image_file" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.imaging">
+<span class="sig-name descname"><span class="pre">imaging</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="models.html#SimbioReader.simbio_classes.imaging_class.Imaging" title="SimbioReader.simbio_classes.imaging_class.Imaging"><span class="pre">Imaging</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.imaging" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Panel</span></span></span><a class="reference internal" href="_modules/SimbioReader/sr.html#SimbioReader.info"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.SimbioReader.info" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.information_model_version">
+<span class="sig-name descname"><span class="pre">information_model_version</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.information_model_version" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.lblx_file">
+<span class="sig-name descname"><span class="pre">lblx_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Path</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.lblx_file" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.lid">
+<span class="sig-name descname"><span class="pre">lid</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.lid" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.lvid">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">lvid</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.lvid" title="Link to this definition"></a></dt>
+<dd><p>Returns the LIDVID of the SIMBIO-SYS file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The LIDVID of the SIMBIO-SYS file.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.mission_phase">
+<span class="sig-name descname"><span class="pre">mission_phase</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.mission_phase" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.pdsLabel">
+<span class="sig-name descname"><span class="pre">pdsLabel</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.pdsLabel" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.processing_level">
+<span class="sig-name descname"><span class="pre">processing_level</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.processing_level" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.reference">
+<span class="sig-name descname"><span class="pre">reference</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="models.html#SimbioReader.simbio_classes.reference_class.Reference" title="SimbioReader.simbio_classes.reference_class.Reference"><span class="pre">Reference</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.reference" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.savePreview">
+<span class="sig-name descname"><span class="pre">savePreview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'png'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quality</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outFolder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'This</span> <span class="pre">is</span> <span class="pre">the</span> <span class="pre">first</span> <span class="pre">version.'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/SimbioReader/sr.html#SimbioReader.savePreview"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.SimbioReader.savePreview" title="Link to this definition"></a></dt>
+<dd><p>Report that preview generation is no longer supported.</p>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Deprecated since version This: </span>method is obsolete and retained temporarily for API
+compatibility. It must be removed in a future version.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>img_type</strong> – The desired image format. Supported formats are ‘png’, ‘tif’, and ‘jpg’. Defaults to ‘png’.</p></li>
+<li><p><strong>quality</strong> – The quality of the saved image (applicable for ‘png’ and ‘jpg’ formats only). Ranges from 0 (worst) to 100 (best). Defaults to 100.</p></li>
+<li><p><strong>out_folder</strong> – The output folder path where the preview image will be saved. Defaults to the same directory as the original Simbio file.</p></li>
+<li><p><strong>template</strong> – name of the PDS4 template that will be generated. If None no template will be written. If the template is not none the img_type
+is forced to png</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#SimbioReader.exceptions.DeprecatedMethodError" title="SimbioReader.exceptions.DeprecatedMethodError"><strong>DeprecatedMethodError</strong></a> – Always raised because the method is obsolete.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.show">
+<span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_structure</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_info</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">no_symbols</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">references</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">imaging</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">display</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Panel</span></span></span><a class="reference internal" href="_modules/SimbioReader/sr.html#SimbioReader.show"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.SimbioReader.show" title="Link to this definition"></a></dt>
+<dd><p>Return a Rich summary built from the current metadata models.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.simbio">
+<span class="sig-name descname"><span class="pre">simbio</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="models.html#SimbioReader.simbio_classes.simbio_class.Simbio" title="SimbioReader.simbio_classes.simbio_class.Simbio"><span class="pre">Simbio</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.simbio" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.software_context">
+<span class="sig-name descname"><span class="pre">software_context</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#SimbioReader.sr.SoftwareContext" title="SimbioReader.sr.SoftwareContext"><span class="pre">SoftwareContext</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.software_context" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Panel</span></span></span><a class="reference internal" href="_modules/SimbioReader/sr.html#SimbioReader.summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.SimbioReader.summary" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.target">
+<span class="sig-name descname"><span class="pre">target</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#SimbioReader.sr.Target" title="SimbioReader.sr.Target"><span class="pre">Target</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.target" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.time_coordinates">
+<span class="sig-name descname"><span class="pre">time_coordinates</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#SimbioReader.sr.TimeCoordinates" title="SimbioReader.sr.TimeCoordinates"><span class="pre">TimeCoordinates</span></a></em><a class="headerlink" href="#SimbioReader.SimbioReader.time_coordinates" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.title">
+<span class="sig-name descname"><span class="pre">title</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.title" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.verbosity">
+<span class="sig-name descname"><span class="pre">verbosity</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.verbosity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.SimbioReader.version_id">
+<span class="sig-name descname"><span class="pre">version_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.SimbioReader.version_id" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<section id="supporting-value-objects">
+<h2>Supporting value objects<a class="headerlink" href="#supporting-value-objects" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="SimbioReader.sr.TimeCoordinates">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">SimbioReader.sr.</span></span><span class="sig-name descname"><span class="pre">TimeCoordinates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start_utc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">datetime.datetime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_utc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">datetime.datetime</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_scet</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_scet</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/SimbioReader/sr.html#TimeCoordinates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.sr.TimeCoordinates" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.sr.TimeCoordinates.end_scet">
+<span class="sig-name descname"><span class="pre">end_scet</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.sr.TimeCoordinates.end_scet" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.sr.TimeCoordinates.end_utc">
+<span class="sig-name descname"><span class="pre">end_utc</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">datetime</span></em><a class="headerlink" href="#SimbioReader.sr.TimeCoordinates.end_utc" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.sr.TimeCoordinates.start_scet">
+<span class="sig-name descname"><span class="pre">start_scet</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.sr.TimeCoordinates.start_scet" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.sr.TimeCoordinates.start_utc">
+<span class="sig-name descname"><span class="pre">start_utc</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">datetime</span></em><a class="headerlink" href="#SimbioReader.sr.TimeCoordinates.start_utc" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="SimbioReader.sr.Target">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">SimbioReader.sr.</span></span><span class="sig-name descname"><span class="pre">Target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/SimbioReader/sr.html#Target"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.sr.Target" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="SimbioReader.sr.Target.show">
+<span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/SimbioReader/sr.html#Target.show"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.sr.Target.show" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="SimbioReader.sr.SoftwareContext">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">SimbioReader.sr.</span></span><span class="sig-name descname"><span class="pre">SoftwareContext</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">software_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/SimbioReader/sr.html#SoftwareContext"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.sr.SoftwareContext" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.sr.SoftwareContext.software_name">
+<span class="sig-name descname"><span class="pre">software_name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.sr.SoftwareContext.software_name" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="SimbioReader.sr.SoftwareContext.version">
+<span class="sig-name descname"><span class="pre">version</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#SimbioReader.sr.SoftwareContext.version" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-SimbioReader.exceptions">
+<span id="exceptions"></span><h2>Exceptions<a class="headerlink" href="#module-SimbioReader.exceptions" title="Link to this heading"></a></h2>
+<dl class="py exception">
+<dt class="sig sig-object py" id="SimbioReader.exceptions.DeprecatedMethodError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">SimbioReader.exceptions.</span></span><span class="sig-name descname"><span class="pre">DeprecatedMethodError</span></span><a class="reference internal" href="_modules/SimbioReader/exceptions.html#DeprecatedMethodError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.exceptions.DeprecatedMethodError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></p>
+<p>Raised when an obsolete SimbioReader method is called.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="SimbioReader.exceptions.LoadingError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">SimbioReader.exceptions.</span></span><span class="sig-name descname"><span class="pre">LoadingError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/SimbioReader/exceptions.html#LoadingError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SimbioReader.exceptions.LoadingError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+</dd></dl>
+
+</section>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="reference.html" class="btn btn-neutral float-left" title="Reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="simbioinfo.html" class="btn btn-neutral float-right" title="simbioInfo" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="reference.html" class="btn btn-neutral float-left" title="API reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="models.html" class="btn btn-neutral float-right" title="Typed metadata models" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Romolo Politi.</p>
+    <p>&#169; Copyright 2024–2026, Romolo Politi.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

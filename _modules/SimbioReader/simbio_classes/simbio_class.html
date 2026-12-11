@@ -1,0 +1,214 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimbioReader.simbio_classes.simbio_class &mdash; SimbioReader 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            SimbioReader
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../class-map.html">Class map</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">SimbioReader</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">SimbioReader.simbio_classes.simbio_class</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for SimbioReader.simbio_classes.simbio_class</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.hric_class</span><span class="w"> </span><span class="kn">import</span> <span class="n">Hric</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.stc_class</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.vihi_class</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vihi</span>
+
+<span class="n">InstrumentData</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"InstrumentData"</span><span class="p">,</span> <span class="n">Stc</span><span class="p">,</span> <span class="n">Hric</span><span class="p">,</span> <span class="n">Vihi</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="INSTRUMENT">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.simbio_class.INSTRUMENT">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">INSTRUMENT</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+    <span class="n">STC</span> <span class="o">=</span> <span class="s2">"STC"</span>
+    <span class="n">HRIC</span> <span class="o">=</span> <span class="s2">"HRIC"</span>
+    <span class="n">VIHI</span> <span class="o">=</span> <span class="s2">"VIHI"</span></div>
+
+
+
+<span class="n">instruments</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">INSTRUMENT</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">STC</span><span class="p">,</span>
+    <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">,</span>
+    <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">HRIC</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="Compression">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.simbio_class.Compression">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Compression</span><span class="p">:</span>
+    <span class="n">box</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">rate</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">ibr</span><span class="p">:</span> <span class="nb">int</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ratio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the IBR value under its legacy attribute name."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ibr</span></div>
+
+
+
+<div class="viewcode-block" id="Simbio">
+<a class="viewcode-back" href="../../../models.html#SimbioReader.simbio_classes.simbio_class.Simbio">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Simbio</span><span class="p">:</span>
+    <span class="n">channel</span><span class="p">:</span> <span class="n">INSTRUMENT</span>
+    <span class="n">compression</span><span class="p">:</span> <span class="n">Compression</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">repetition_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">_stc</span><span class="p">:</span> <span class="n">Stc</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_vihi</span><span class="p">:</span> <span class="n">Vihi</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_hric</span><span class="p">:</span> <span class="n">Hric</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">channel</span> <span class="o">=</span> <span class="n">INSTRUMENT</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">valid</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">instrument</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">instrument</span> <span class="ow">in</span> <span class="n">INSTRUMENT</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Unknown instrument </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="si">!r}</span><span class="s2">. Expected one of: </span><span class="si">{</span><span class="n">valid</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">,</span> <span class="n">channel</span><span class="p">)</span>
+
+        <span class="n">instrument_data</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">STC</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stc</span><span class="p">,</span>
+            <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">HRIC</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hric</span><span class="p">,</span>
+            <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vihi</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="n">instrument_data</span><span class="p">[</span><span class="n">channel</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Data for instrument </span><span class="si">{</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> are required."</span><span class="p">)</span>
+
+        <span class="n">unexpected</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">instrument</span><span class="o">.</span><span class="n">value</span>
+            <span class="k">for</span> <span class="n">instrument</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">instrument_data</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">instrument</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">channel</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="n">unexpected</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unexpected</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Data for </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2"> cannot be provided when the instrument is "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_instrument_data</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">expected</span><span class="p">:</span> <span class="n">INSTRUMENT</span><span class="p">,</span>
+        <span class="n">value</span><span class="p">:</span> <span class="n">InstrumentData</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InstrumentData</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">expected</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The </span><span class="si">{</span><span class="n">expected</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> data are not available. "</span>
+                <span class="sa">f</span><span class="s2">"The current instrument is </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="k">assert</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stc</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stc</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_instrument_data</span><span class="p">(</span><span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">STC</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stc</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">hric</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Hric</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_instrument_data</span><span class="p">(</span><span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">HRIC</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hric</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vihi</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Vihi</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_instrument_data</span><span class="p">(</span><span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vihi</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024–2026, Romolo Politi.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

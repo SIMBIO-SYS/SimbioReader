@@ -1,0 +1,1230 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimbioReader.sr &mdash; SimbioReader 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SimbioReader
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../class-map.html">Class map</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SimbioReader</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">SimbioReader.sr</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for SimbioReader.sr</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">is_dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="c1"># from SimbioReader.version import version</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span> <span class="k">as</span> <span class="n">get_version</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lxml.etree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">etree</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pds4_tools</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">loguru</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pds4_tools.reader.array_objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrayStructure</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pds4_tools.reader.table_objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">TableStructure</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.columns</span><span class="w"> </span><span class="kn">import</span> <span class="n">Columns</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span><span class="p">,</span> <span class="n">Group</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.panel</span><span class="w"> </span><span class="kn">import</span> <span class="n">Panel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">semantic_version_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">SimbioReader.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">MSG</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SimbioReader.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeprecatedMethodError</span><span class="p">,</span> <span class="n">LoadingError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SimbioReader.geocube</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeoCube</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SimbioReader.simbio_classes</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">INSTRUMENT</span><span class="p">,</span>
+    <span class="n">Compression</span><span class="p">,</span>
+    <span class="n">Display</span><span class="p">,</span>
+    <span class="n">Geometry</span><span class="p">,</span>
+    <span class="n">Hric</span><span class="p">,</span>
+    <span class="n">Imaging</span><span class="p">,</span>
+    <span class="n">Reference</span><span class="p">,</span>
+    <span class="n">Simbio</span><span class="p">,</span>
+    <span class="n">Stc</span><span class="p">,</span>
+    <span class="n">Vihi</span><span class="p">,</span>
+    <span class="n">instruments</span><span class="p">,</span>  <span class="c1"># noqa: F401 - compatibility re-export</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SimbioReader.version_check</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_pypi_version</span>
+
+<span class="n">installed_version</span> <span class="o">=</span> <span class="n">get_version</span><span class="p">(</span><span class="s2">"SimbioReader"</span><span class="p">)</span>
+<span class="n">version</span> <span class="o">=</span> <span class="n">Vers</span><span class="p">(</span><span class="n">installed_version</span><span class="p">)</span>
+
+<span class="n">__version__</span> <span class="o">=</span> <span class="n">version</span><span class="o">.</span><span class="n">full</span><span class="p">()</span>
+
+
+
+
+<span class="c1"># TODO: Implemnt informatio after the improve of the target information</span>
+<span class="c1"># Class used in 1.0</span>
+
+
+<div class="viewcode-block" id="Target">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.Target">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Target</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">target_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">target_type</span> <span class="o">=</span> <span class="n">target_type</span>
+
+        <span class="c1"># other attributes will be added after the integration of the observation log in the PDS label</span>
+
+<div class="viewcode-block" id="Target.show">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.Target.show">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">sep</span> <span class="o">=</span> <span class="s2">" =  "</span>
+        <span class="n">tb</span> <span class="o">=</span> <span class="n">Table</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
+        <span class="n">tb</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+        <span class="n">tb</span><span class="o">.</span><span class="n">add_column</span><span class="p">()</span>
+        <span class="n">tb</span><span class="o">.</span><span class="n">add_column</span><span class="p">()</span>
+        <span class="n">tb</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">tb</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Type"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_type</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span><span class="n">tb</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Target Info"</span><span class="p">,</span> <span class="n">border_style</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Target(name=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, type=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">target_type</span><span class="si">}</span><span class="s2">)"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span></div>
+
+
+
+<span class="c1"># ==============================================================</span>
+
+
+<div class="viewcode-block" id="TimeCoordinates">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.TimeCoordinates">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TimeCoordinates</span><span class="p">:</span>
+    <span class="n">start_utc</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="n">end_utc</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="n">start_scet</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">end_scet</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="SoftwareContext">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.SoftwareContext">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SoftwareContext</span><span class="p">:</span>
+    <span class="n">software_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span></div>
+
+
+
+<div class="viewcode-block" id="SimbioReader">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.SimbioReader">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SimbioReader</span><span class="p">:</span>
+    <span class="n">console</span><span class="p">:</span> <span class="n">Console</span>
+    <span class="c1"># Data Files</span>
+    <span class="n">image_file</span><span class="p">:</span> <span class="n">Path</span>
+    <span class="n">image_data</span><span class="p">:</span> <span class="n">ArrayStructure</span>
+    <span class="n">data_arrays</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ArrayStructure</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">lblx_file</span><span class="p">:</span> <span class="n">Path</span>
+    <span class="n">pdsLabel</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">csv_file</span><span class="p">:</span> <span class="n">Path</span>
+    <span class="n">csv_data</span><span class="p">:</span> <span class="n">TableStructure</span>
+    <span class="n">cube_file</span><span class="p">:</span> <span class="n">Path</span>
+    <span class="n">cube_data</span><span class="p">:</span> <span class="n">ArrayStructure</span>
+    <span class="n">geocube</span><span class="p">:</span> <span class="n">GeoCube</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="c1"># label values</span>
+    <span class="n">channel</span><span class="p">:</span> <span class="n">INSTRUMENT</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">processing_level</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">lid</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">version_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">information_model_version</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">mission_phase</span><span class="p">:</span> <span class="nb">str</span>
+
+    <span class="n">time_coordinates</span><span class="p">:</span> <span class="n">TimeCoordinates</span>
+    <span class="n">target</span><span class="p">:</span> <span class="n">Target</span>
+    <span class="n">software_context</span><span class="p">:</span> <span class="n">SoftwareContext</span>
+    <span class="n">simbio</span><span class="p">:</span> <span class="n">Simbio</span>
+    <span class="n">display</span><span class="p">:</span> <span class="n">Display</span>
+    <span class="n">imaging</span><span class="p">:</span> <span class="n">Imaging</span>
+    <span class="n">geometry</span><span class="p">:</span> <span class="n">Geometry</span>
+    <span class="n">reference</span><span class="p">:</span> <span class="n">Reference</span>
+
+    <span class="n">debug</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">verbosity</span><span class="p">:</span> <span class="nb">int</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">file_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">debug</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">console</span><span class="p">:</span> <span class="n">Console</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">updateCheck</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">if</span> <span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Initializing SimbioReader"</span><span class="p">)</span>
+        <span class="c1"># Initialize the console</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"console"</span><span class="p">,</span> <span class="n">console</span> <span class="k">if</span> <span class="n">console</span> <span class="k">else</span> <span class="n">Console</span><span class="p">())</span>
+
+        <span class="c1"># Set the debug and verbosity sttributes</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"debug"</span><span class="p">,</span> <span class="n">debug</span><span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"verbosity"</span><span class="p">,</span> <span class="n">verbose</span><span class="p">)</span>
+
+        <span class="c1"># Initialize the SimbioReader with a file path and optional console for output</span>
+
+        <span class="k">if</span> <span class="n">updateCheck</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Checking for updates on PyPI"</span><span class="p">)</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">check_pypi_version</span><span class="p">(</span><span class="s2">"SimbioReader"</span><span class="p">,</span> <span class="n">installed_version</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span> <span class="ow">and</span> <span class="n">result</span><span class="o">.</span><span class="n">update_available</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">WARNING</span><span class="si">}</span><span class="s2"> Version </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">current</span><span class="si">}</span><span class="s2"> of SimbioReader is outdated. "</span>
+                    <span class="sa">f</span><span class="s2">"Version </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">latest</span><span class="si">}</span><span class="s2"> is available."</span>
+                <span class="p">)</span>
+            <span class="k">elif</span> <span class="n">result</span> <span class="ow">and</span> <span class="n">result</span><span class="o">.</span><span class="n">local_is_newer</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">INFO</span><span class="si">}</span><span class="s2">Local version </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">current</span><span class="si">}</span><span class="s2"> of SimbioReader "</span>
+                    <span class="sa">f</span><span class="s2">"is newer than version </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">latest</span><span class="si">}</span><span class="s2"> available on PyPI.</span><span class="se">\n</span><span class="s2"> </span><span class="se">\t</span><span class="s2">[yellow bold]This is a developing version [/]"</span>
+                <span class="p">)</span>
+        <span class="c1"># Check the file existence</span>
+        <span class="n">file_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">file_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"The input file </span><span class="si">{</span><span class="n">file_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> does not exists"</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+        <span class="c1"># Check the input type</span>
+        <span class="k">if</span> <span class="n">file_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="c1"># Check the input file suffix</span>
+            <span class="k">match</span> <span class="n">file_path</span><span class="o">.</span><span class="n">suffix</span><span class="p">:</span>
+                <span class="k">case</span> <span class="s2">".lblx"</span><span class="p">:</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"lblx_file"</span><span class="p">,</span> <span class="n">file_path</span><span class="p">)</span>
+                <span class="k">case</span> <span class="s2">".dat"</span> <span class="o">|</span> <span class="s2">".qub"</span> <span class="o">|</span> <span class="s2">".csv"</span> <span class="o">|</span> <span class="s2">".geo"</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">file_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".lblx"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+                            <span class="bp">self</span><span class="p">,</span> <span class="s2">"lblx_file"</span><span class="p">,</span> <span class="n">file_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".lblx"</span><span class="p">)</span>
+                        <span class="p">)</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"No lblx file associated to </span><span class="si">{</span><span class="n">file_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">. Not valid PDS4 file"</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">CRITICAL</span><span class="si">}{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+                <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+                    <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"The </span><span class="si">{</span><span class="n">file_path</span><span class="o">.</span><span class="n">suffix</span><span class="si">}</span><span class="s2"> is not a valid suffix"</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">CRITICAL</span><span class="si">}{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">file_path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+            <span class="n">file_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">file_path</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"**/*.lblx"</span><span class="p">))</span>
+            <span class="k">match</span> <span class="nb">len</span><span class="p">(</span><span class="n">file_list</span><span class="p">):</span>
+                <span class="k">case</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="s2">"No lblx file found, not a valid PDS4 file found in the folder"</span>
+                    <span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">CRITICAL</span><span class="si">}{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+                <span class="k">case</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"lblx_file"</span><span class="p">,</span> <span class="n">file_list</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="k">case</span> <span class="n">x</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="s2">"Multiple lblx found in the folder. Please specify a lblx file"</span>
+                    <span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">CRITICAL</span><span class="si">}{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+            <span class="k">pass</span>
+
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"pdsLabel"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lblx_file</span><span class="p">))</span>
+
+        <span class="c1"># Load the data</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">pds4_tools</span><span class="o">.</span><span class="n">read</span><span class="p">(</span>
+                <span class="n">filename</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span> <span class="n">no_scale</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">lazy_load</span><span class="o">=</span><span class="kc">True</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Unable to read the PDS4 product: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lblx_file</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+
+        <span class="c1"># Data summary</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Loaded </span><span class="si">{}</span><span class="s2"> PDS4 structures from </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">structures</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">lblx_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="c1"># Initialize the dat/qub file and csv file</span>
+        <span class="n">data_arrays</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">logged_csv_files</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">structures</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">type</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Array_"</span><span class="p">):</span>
+                <span class="n">data_arrays</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+            <span class="k">match</span> <span class="n">item</span><span class="o">.</span><span class="n">type</span><span class="p">:</span>
+                <span class="k">case</span> <span class="s2">"Table_Delimited"</span><span class="p">:</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"csv_file"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">parent_filename</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">csv_file</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">logged_csv_files</span><span class="p">:</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Identified a CSV file (</span><span class="si">{}</span><span class="s2">)"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">csv_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                        <span class="n">logged_csv_files</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">csv_file</span><span class="p">)</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"csv_data"</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+                    <span class="k">pass</span>
+                <span class="k">case</span> <span class="s2">"Array_2D_Image"</span><span class="p">:</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"image_file"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">parent_filename</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Identified a 2D image file (</span><span class="si">{}</span><span class="s2">)"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">image_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"image_data"</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+                <span class="k">case</span> <span class="s2">"Array_3D_Spectrum"</span><span class="p">:</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"cube_file"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">parent_filename</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbosity</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Identified a VIHI cube (</span><span class="si">{}</span><span class="s2">)"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cube_file</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                    <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"cube_data"</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+                    <span class="k">pass</span>
+                <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+                    <span class="k">pass</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"data_arrays"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">data_arrays</span><span class="p">))</span>
+
+        <span class="c1"># Read the lblx file to initialize the variables</span>
+        <span class="n">tree</span> <span class="o">=</span> <span class="n">etree</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lblx_file</span><span class="p">)</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">getroot</span><span class="p">()</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"geocube"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">etree</span><span class="o">.</span><span class="n">QName</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">localname</span> <span class="o">==</span> <span class="s2">"Product_Ancillary"</span><span class="p">:</span>
+            <span class="n">geocube</span> <span class="o">=</span> <span class="n">GeoCube</span><span class="o">.</span><span class="n">from_product</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lblx_file</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_arrays</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">file_path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".geo"</span> <span class="ow">and</span> <span class="n">file_path</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">!=</span> <span class="n">geocube</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">resolve</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Label does not describe </span><span class="si">{</span><span class="n">file_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"geocube"</span><span class="p">,</span> <span class="n">geocube</span><span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"lid"</span><span class="p">,</span> <span class="n">geocube</span><span class="o">.</span><span class="n">lid</span><span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"version_id"</span><span class="p">,</span> <span class="n">geocube</span><span class="o">.</span><span class="n">version_id</span><span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">,</span> <span class="n">geocube</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"information_model_version"</span><span class="p">,</span> <span class="n">geocube</span><span class="o">.</span><span class="n">information_model_version</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">geocube</span><span class="o">.</span><span class="n">reference</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">,</span> <span class="n">geocube</span><span class="o">.</span><span class="n">reference</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">file_path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".geo"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span> <span class="s2">"Expected a GeoCube ancillary label"</span><span class="p">)</span>
+
+        <span class="c1"># Namespace definition</span>
+        <span class="n">namespaces</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"pds"</span><span class="p">:</span> <span class="n">root</span><span class="o">.</span><span class="n">nsmap</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span>
+            <span class="s2">"psa"</span><span class="p">:</span> <span class="n">root</span><span class="o">.</span><span class="n">nsmap</span><span class="p">[</span><span class="s2">"psa"</span><span class="p">],</span>
+            <span class="s2">"disp"</span><span class="p">:</span> <span class="n">root</span><span class="o">.</span><span class="n">nsmap</span><span class="p">[</span><span class="s2">"disp"</span><span class="p">],</span>
+            <span class="s2">"img"</span><span class="p">:</span> <span class="n">root</span><span class="o">.</span><span class="n">nsmap</span><span class="p">[</span><span class="s2">"img"</span><span class="p">],</span>
+            <span class="s2">"geom"</span><span class="p">:</span> <span class="n">root</span><span class="o">.</span><span class="n">nsmap</span><span class="p">[</span><span class="s2">"geom"</span><span class="p">],</span>
+            <span class="s2">"bc_mpo_simbio-sys"</span><span class="p">:</span> <span class="n">root</span><span class="o">.</span><span class="n">nsmap</span><span class="p">[</span><span class="s2">"bc_mpo_simbio-sys"</span><span class="p">],</span>
+        <span class="p">}</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">set_value</span><span class="p">(</span><span class="n">xpath</span><span class="p">,</span> <span class="n">attribute</span><span class="p">):</span>
+            <span class="n">item</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">xpath</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attribute</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+
+        <span class="c1"># Identication of the channel</span>
+        <span class="n">channel_name</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                <span class="s2">"string(./pds:Observation_Area/pds:Mission_Area/"</span>
+                <span class="s2">"psa:Sub-Instrument/psa:identifier)"</span><span class="p">,</span>
+                <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Identified instrument channel </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">channel_name</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">channel</span> <span class="o">=</span> <span class="n">INSTRUMENT</span><span class="p">(</span><span class="n">channel_name</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The sub-Instrument </span><span class="si">{</span><span class="n">channel_name</span><span class="si">}</span><span class="s2"> is not a valid "</span>
+                <span class="s2">"SIMBIO-SYS sub-instrument"</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">CRITICAL</span><span class="si">}{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">,</span> <span class="n">channel</span><span class="p">)</span>
+
+        <span class="c1"># get Data Title</span>
+        <span class="n">set_value</span><span class="p">(</span><span class="s2">"./pds:Identification_Area/pds:title"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">)</span>
+        <span class="c1"># get the processing level</span>
+        <span class="n">IDENTIFICATION_AREA</span> <span class="o">=</span> <span class="s2">"/pds:Product_Observational[1]/pds:Identification_Area[1]"</span>
+        <span class="n">OBSERVATION_AREA</span> <span class="o">=</span> <span class="s2">"/pds:Product_Observational[1]/pds:Observation_Area[1]"</span>
+        <span class="n">set_value</span><span class="p">(</span>
+            <span class="s2">"/pds:Product_Observational[1]/pds:Observation_Area[1]/pds:Primary_Result_Summary[1]/pds:processing_level[1]"</span><span class="p">,</span>
+            <span class="s2">"processing_level"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">set_value</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">IDENTIFICATION_AREA</span><span class="si">}</span><span class="s2">/pds:logical_identifier[1]"</span><span class="p">,</span> <span class="s2">"lid"</span><span class="p">)</span>
+        <span class="n">set_value</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">IDENTIFICATION_AREA</span><span class="si">}</span><span class="s2">/pds:version_id[1]"</span><span class="p">,</span> <span class="s2">"version_id"</span><span class="p">)</span>
+        <span class="n">set_value</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">IDENTIFICATION_AREA</span><span class="si">}</span><span class="s2">/pds:information_model_version[1]"</span><span class="p">,</span>
+            <span class="s2">"information_model_version"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">set_value</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:Mission_Phase[1]/psa:name[1]"</span><span class="p">,</span>
+            <span class="s2">"mission_phase"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                <span class="s2">"Product metadata: channel=</span><span class="si">{}</span><span class="s2">, level=</span><span class="si">{}</span><span class="s2">, data model=</span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">channel_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">processing_level</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">information_model_version</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Time coordinates</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">read_utc_time</span><span class="p">(</span><span class="n">field</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="p">:</span>
+            <span class="n">xpath</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Time_Coordinates[1]/pds:</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">[1]"</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">xpath</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">)</span>
+            <span class="n">dateformat</span> <span class="o">=</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">T%H:%M:%S.</span><span class="si">%f</span><span class="s2">Z"</span> <span class="k">if</span> <span class="s2">"."</span> <span class="ow">in</span> <span class="n">value</span> <span class="k">else</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">T%H:%M:%SZ"</span>
+            <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">dateformat</span><span class="p">)</span>
+
+        <span class="n">start</span> <span class="o">=</span> <span class="n">read_utc_time</span><span class="p">(</span><span class="s2">"start_date_time"</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">read_utc_time</span><span class="p">(</span><span class="s2">"stop_date_time"</span><span class="p">)</span>
+        <span class="n">xpath</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:spacecraft_clock_start_count[1]"</span>
+        <span class="n">start_scet</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">xpath</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">)</span>
+        <span class="n">xpath</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:spacecraft_clock_stop_count[1]"</span>
+        <span class="n">end_scet</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">xpath</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span> <span class="s2">"time_coordinates"</span><span class="p">,</span> <span class="n">TimeCoordinates</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">start_scet</span><span class="p">,</span> <span class="n">end_scet</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Time coordinates: </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_coordinates</span><span class="p">)</span>
+
+        <span class="c1"># Target Information</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span>
+            <span class="s2">"target"</span><span class="p">,</span>
+            <span class="n">Target</span><span class="p">(</span>
+                <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Target_Identification[1]/pds:name[1])"</span><span class="p">,</span>
+                    <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                <span class="p">),</span>
+                <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Target_Identification[1]/pds:type[1])"</span><span class="p">,</span>
+                    <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Target: </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target</span><span class="p">)</span>
+
+        <span class="c1"># Software Context</span>
+
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span>
+            <span class="s2">"software_context"</span><span class="p">,</span>
+            <span class="n">SoftwareContext</span><span class="p">(</span>
+                <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Mission_Area[1]/psa:Processing_Context[1]/psa:processing_software_title[1])"</span><span class="p">,</span>
+                    <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                <span class="p">),</span>
+                <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Mission_Area[1]/psa:Processing_Context[1]/psa:processing_software_version[1])"</span><span class="p">,</span>
+                    <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Software context: </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">software_context</span><span class="p">)</span>
+
+        <span class="c1"># Setup SIMBIO_SYS General Parameters</span>
+
+        <span class="n">SIMBIO</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Mission_Area[1]/"</span>
+            <span class="s2">"bc_mpo_simbio-sys:SIMBIO[1]"</span>
+        <span class="p">)</span>
+        <span class="n">instrument_data</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">STC</span><span class="p">:</span>
+            <span class="n">stc_elements</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">SIMBIO</span><span class="si">}</span><span class="s2">/bc_mpo_simbio-sys:STC[1]"</span><span class="p">,</span>
+                <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">stc_elements</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span>
+                    <span class="s2">"Missing STC metadata in the SIMBIO mission area"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">instrument_data</span><span class="p">[</span><span class="s2">"_stc"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Stc</span><span class="o">.</span><span class="n">from_xml</span><span class="p">(</span><span class="n">stc_elements</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">namespaces</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">HRIC</span><span class="p">:</span>
+            <span class="n">hric_elements</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">SIMBIO</span><span class="si">}</span><span class="s2">/bc_mpo_simbio-sys:HRIC[1]"</span><span class="p">,</span>
+                <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">hric_elements</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span>
+                    <span class="s2">"Missing HRIC metadata in the SIMBIO mission area"</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="n">instrument_data</span><span class="p">[</span><span class="s2">"_hric"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Hric</span><span class="o">.</span><span class="n">from_xml</span><span class="p">(</span>
+                <span class="n">hric_elements</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">namespaces</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">:</span>
+            <span class="n">vihi_elements</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">SIMBIO</span><span class="si">}</span><span class="s2">/bc_mpo_simbio-sys:VIHI[1]"</span><span class="p">,</span>
+                <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">vihi_elements</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span>
+                    <span class="s2">"Missing VIHI metadata in the SIMBIO mission area"</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="n">instrument_data</span><span class="p">[</span><span class="s2">"_vihi"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Vihi</span><span class="o">.</span><span class="n">from_xml</span><span class="p">(</span>
+                <span class="n">vihi_elements</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">namespaces</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="n">simbio</span> <span class="o">=</span> <span class="n">Simbio</span><span class="p">(</span><span class="n">channel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="p">,</span> <span class="o">**</span><span class="n">instrument_data</span><span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+            <span class="n">simbio</span><span class="p">,</span>
+            <span class="s1">'compression'</span><span class="p">,</span>
+            <span class="n">Compression</span><span class="p">(</span>
+                <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">SIMBIO</span><span class="si">}</span><span class="s2">/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:Compression[1]/bc_mpo_simbio-sys:compression_box[1])"</span><span class="p">,</span>
+                    <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                <span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">SIMBIO</span><span class="si">}</span><span class="s2">/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:Compression[1]/bc_mpo_simbio-sys:compression_rate[1])"</span><span class="p">,</span>
+                    <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                <span class="p">)),</span>
+                <span class="nb">int</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">SIMBIO</span><span class="si">}</span><span class="s2">/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:Compression[1]/bc_mpo_simbio-sys:ibr[1])"</span><span class="p">,</span>
+                    <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                <span class="p">)))</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Compression: </span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">simbio</span><span class="o">.</span><span class="n">compression</span><span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="n">simbio</span><span class="p">,</span>
+                           <span class="s1">'repetition_time'</span><span class="p">,</span>
+                           <span class="nb">float</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                               <span class="sa">f</span><span class="s2">"string(</span><span class="si">{</span><span class="n">SIMBIO</span><span class="si">}</span><span class="s2">/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:repetition_time[1])"</span><span class="p">,</span>
+                               <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+                           <span class="p">)</span>
+                                      <span class="p">)</span>
+                                      <span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="s1">'simbio'</span><span class="p">,</span><span class="n">simbio</span><span class="p">)</span>
+
+        <span class="n">discipline_area</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OBSERVATION_AREA</span><span class="si">}</span><span class="s2">/pds:Discipline_Area[1]"</span>
+        <span class="n">discipline_models</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"display"</span><span class="p">,</span> <span class="s2">"disp:Display_Settings"</span><span class="p">,</span> <span class="n">Display</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"imaging"</span><span class="p">,</span> <span class="s2">"img:Imaging"</span><span class="p">,</span> <span class="n">Imaging</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"geometry"</span><span class="p">,</span> <span class="s2">"geom:Geometry"</span><span class="p">,</span> <span class="n">Geometry</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">attribute</span><span class="p">,</span> <span class="n">element_name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">discipline_models</span><span class="p">:</span>
+            <span class="n">elements</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">discipline_area</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">element_name</span><span class="si">}</span><span class="s2">[1]"</span><span class="p">,</span>
+                <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">elements</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span>
+                    <span class="sa">f</span><span class="s2">"Missing </span><span class="si">{</span><span class="n">element_name</span><span class="si">}</span><span class="s2"> metadata in the discipline area"</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span>
+                <span class="n">attribute</span><span class="p">,</span>
+                <span class="n">model</span><span class="o">.</span><span class="n">from_xml</span><span class="p">(</span><span class="n">elements</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">namespaces</span><span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="n">reference_lists</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span>
+            <span class="s2">"/pds:Product_Observational[1]/pds:Reference_List[1]"</span><span class="p">,</span>
+            <span class="n">namespaces</span><span class="o">=</span><span class="n">namespaces</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">reference_lists</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">LoadingError</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">pdsLabel</span><span class="p">,</span>
+                <span class="s2">"Missing Reference_List metadata"</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span>
+            <span class="s2">"reference"</span><span class="p">,</span>
+            <span class="n">Reference</span><span class="o">.</span><span class="n">from_xml</span><span class="p">(</span><span class="n">reference_lists</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">namespaces</span><span class="p">),</span>
+        <span class="p">)</span>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lvid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Returns the LIDVID of the SIMBIO-SYS file.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            str: The LIDVID of the SIMBIO-SYS file.</span>
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lid</span><span class="si">}</span><span class="s2">::</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">version_id</span><span class="si">}</span><span class="s2">"</span>
+
+
+<div class="viewcode-block" id="SimbioReader.show">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.SimbioReader.show">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">hk</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">detector</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">data_structure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">filters</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">all_info</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">no_symbols</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">references</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">imaging</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">display</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">geometry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a Rich summary built from the current metadata models."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">geocube</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">panels</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">()]</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">references</span> <span class="ow">or</span> <span class="n">all_info</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">geocube</span><span class="o">.</span><span class="n">reference</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">panels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_references_panel</span><span class="p">())</span>
+            <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span><span class="n">Group</span><span class="p">(</span><span class="o">*</span><span class="n">panels</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"SimbioReader GeoCube"</span><span class="p">)</span>
+
+        <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">target</span><span class="o">.</span><span class="n">show</span><span class="p">()]</span>
+        <span class="n">instrument</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_instrument_metadata</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">hk</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="p">[</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_housekeeping_panel</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> Housekeeping"</span><span class="p">,</span>
+                        <span class="n">instrument</span><span class="o">.</span><span class="n">housekeeping</span><span class="p">,</span>
+                        <span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">,</span>
+                    <span class="p">),</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_csv_data_panel</span><span class="p">(),</span>
+                <span class="p">]</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">detector</span><span class="p">:</span>
+            <span class="n">detector_models</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Imaging Detector"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">imaging</span><span class="o">.</span><span class="n">detector</span><span class="p">)]</span>
+            <span class="n">general_parameters</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span>
+                <span class="n">instrument</span><span class="p">,</span>
+                <span class="s2">"general_parameters"</span><span class="p">,</span>
+                <span class="kc">None</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">instrument_detector</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span>
+                <span class="n">general_parameters</span><span class="p">,</span>
+                <span class="s2">"detector"</span><span class="p">,</span>
+                <span class="kc">None</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">instrument_detector</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">detector_models</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span>
+                    <span class="mi">0</span><span class="p">,</span>
+                    <span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> Detector"</span><span class="p">,</span>
+                        <span class="n">instrument_detector</span><span class="p">,</span>
+                    <span class="p">),</span>
+                <span class="p">)</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_measurement_panel</span><span class="p">(</span>
+                    <span class="n">title</span><span class="p">,</span>
+                    <span class="n">model</span><span class="p">,</span>
+                    <span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="k">for</span> <span class="n">title</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">detector_models</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">all_info</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_model_panel</span><span class="p">(</span><span class="s2">"SIMBIO"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">simbio</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">all_info</span> <span class="ow">or</span> <span class="n">display</span> <span class="ow">or</span> <span class="n">data_structure</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_model_panel</span><span class="p">(</span><span class="s2">"Display"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">display</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">all_info</span> <span class="ow">or</span> <span class="n">imaging</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_model_panel</span><span class="p">(</span><span class="s2">"Imaging"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">imaging</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">data_structure</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_model_panel</span><span class="p">(</span><span class="s2">"Imaging Subframe"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">imaging</span><span class="o">.</span><span class="n">subframe</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">all_info</span> <span class="ow">or</span> <span class="n">geometry</span> <span class="ow">or</span> <span class="n">data_structure</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_geometry_panel</span><span class="p">(</span><span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">filters</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">all_info</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_model_panel</span><span class="p">(</span><span class="s2">"Optical Filter"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">imaging</span><span class="o">.</span><span class="n">optical_filter</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="ow">not</span> <span class="n">no_symbols</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">references</span> <span class="ow">or</span> <span class="n">all_info</span><span class="p">:</span>
+            <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_references_panel</span><span class="p">())</span>
+        <span class="n">col</span> <span class="o">=</span> <span class="n">Columns</span><span class="p">(</span>
+            <span class="n">columns</span><span class="p">,</span>
+            <span class="n">expand</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span>
+            <span class="n">col</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"SimbioReader Summary: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lblx_file</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span>
+            <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_instrument_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stc</span> <span class="o">|</span> <span class="n">Hric</span> <span class="o">|</span> <span class="n">Vihi</span><span class="p">:</span>
+        <span class="k">match</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="p">:</span>
+            <span class="k">case</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">STC</span><span class="p">:</span>
+                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">simbio</span><span class="o">.</span><span class="n">stc</span>
+            <span class="k">case</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">HRIC</span><span class="p">:</span>
+                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">simbio</span><span class="o">.</span><span class="n">hric</span>
+            <span class="k">case</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">:</span>
+                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">simbio</span><span class="o">.</span><span class="n">vihi</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_flatten_model</span><span class="p">(</span>
+        <span class="n">value</span><span class="p">,</span>
+        <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">use_symbols</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[(</span><span class="n">prefix</span> <span class="ow">or</span> <span class="s2">"Value"</span><span class="p">,</span> <span class="s2">"Not available"</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">is_dataclass</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">model_fields</span> <span class="o">=</span> <span class="p">{</span><span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
+            <span class="n">unit_fields</span> <span class="o">=</span> <span class="n">SimbioReader</span><span class="o">.</span><span class="n">_model_unit_fields</span><span class="p">(</span><span class="n">model_fields</span><span class="p">)</span>
+            <span class="n">unit_field_names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">unit_fields</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">unit_field_names</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Imaging</span><span class="p">)</span> <span class="ow">and</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"device_temperatures"</span><span class="p">,</span> <span class="s2">"downsampling"</span><span class="p">}:</span>
+                    <span class="k">continue</span>
+                <span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">prefix</span> <span class="k">else</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span>
+                <span class="n">field_value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="k">if</span> <span class="p">(</span>
+                    <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Simbio</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"_stc"</span><span class="p">,</span> <span class="s2">"_hric"</span><span class="p">,</span> <span class="s2">"_vihi"</span><span class="p">}</span>
+                    <span class="ow">and</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="sa">f</span><span class="s2">"_</span><span class="si">{</span><span class="n">value</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">):</span>
+                    <span class="k">continue</span>
+                <span class="n">unit_field</span> <span class="o">=</span> <span class="n">unit_fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">unit_field</span><span class="p">:</span>
+                    <span class="n">unit</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">unit_field</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">unit</span> <span class="ow">and</span> <span class="n">use_symbols</span><span class="p">:</span>
+                        <span class="n">unit</span> <span class="o">=</span> <span class="n">SimbioReader</span><span class="o">.</span><span class="n">_unit_symbol</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
+                    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                        <span class="p">(</span>
+                            <span class="n">label</span><span class="p">,</span>
+                            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field_value</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">unit</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">field_value</span><span class="p">),</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
+                    <span class="k">continue</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                    <span class="n">SimbioReader</span><span class="o">.</span><span class="n">_flatten_model</span><span class="p">(</span>
+                        <span class="n">field_value</span><span class="p">,</span>
+                        <span class="n">label</span><span class="p">,</span>
+                        <span class="n">use_symbols</span><span class="o">=</span><span class="n">use_symbols</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="n">rows</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">list</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">value</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">[(</span><span class="n">prefix</span> <span class="ow">or</span> <span class="s2">"Items"</span><span class="p">,</span> <span class="s2">"None"</span><span class="p">)]</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                    <span class="n">SimbioReader</span><span class="o">.</span><span class="n">_flatten_model</span><span class="p">(</span>
+                        <span class="n">item</span><span class="p">,</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span>
+                        <span class="n">use_symbols</span><span class="o">=</span><span class="n">use_symbols</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="n">rows</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">prefix</span> <span class="ow">or</span> <span class="s2">"Value"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">))]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_references_panel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"data_to_document"</span><span class="p">:</span> <span class="s2">"Document"</span><span class="p">,</span>
+            <span class="s2">"data_to_browse"</span><span class="p">:</span> <span class="s2">"Preview"</span><span class="p">,</span>
+            <span class="s2">"data_to_associate"</span><span class="p">:</span> <span class="s2">"Associated product"</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">internal</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Internal references"</span><span class="p">,</span> <span class="n">header_style</span><span class="o">=</span><span class="s2">"bold yellow"</span><span class="p">)</span>
+        <span class="n">internal</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Relation"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">)</span>
+        <span class="n">internal</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Reference type"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">)</span>
+        <span class="n">internal</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Identifier"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">overflow</span><span class="o">=</span><span class="s2">"fold"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference</span><span class="o">.</span><span class="n">internal_references</span><span class="p">:</span>
+            <span class="n">relation</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">reference_type</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">reference_type</span> <span class="o">==</span> <span class="s2">"data_to_associate"</span><span class="p">:</span>
+                <span class="n">lid</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">identifier</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"::"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">tokens</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^a-z0-9]+"</span><span class="p">,</span> <span class="n">lid</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+                <span class="k">if</span> <span class="s2">"geometry"</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+                    <span class="n">relation</span> <span class="o">=</span> <span class="s2">"Geometry"</span>
+                <span class="k">elif</span> <span class="s2">"hk"</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+                    <span class="n">relation</span> <span class="o">=</span> <span class="s2">"Housekeeping"</span>
+            <span class="n">internal</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                <span class="n">relation</span><span class="p">,</span>
+                <span class="n">Text</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">reference_type</span><span class="p">),</span>
+                <span class="n">Text</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">identifier</span><span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="n">external</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"External references"</span><span class="p">,</span> <span class="n">header_style</span><span class="o">=</span><span class="s2">"bold yellow"</span><span class="p">)</span>
+        <span class="n">external</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"DOI"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">overflow</span><span class="o">=</span><span class="s2">"fold"</span><span class="p">)</span>
+        <span class="n">external</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Citation"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference</span><span class="o">.</span><span class="n">external_references</span><span class="p">:</span>
+            <span class="n">external</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                <span class="n">Text</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">doi</span><span class="p">),</span> <span class="n">Text</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">reference_text</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span>
+            <span class="n">Group</span><span class="p">(</span><span class="n">internal</span><span class="p">,</span> <span class="n">external</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"References"</span><span class="p">,</span> <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_geometry_panel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">use_symbols</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_flatten_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="n">use_symbols</span><span class="p">))</span>
+        <span class="n">sections</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"Kernel"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Orientation"</span><span class="p">,</span> <span class="s2">"image_display"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Orbiter"</span><span class="p">,</span> <span class="s2">"orbiter"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Identification"</span><span class="p">,</span> <span class="s2">"orbiter.identification"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Pixel Dimensions"</span><span class="p">,</span> <span class="s2">"orbiter.pixel_dimensions"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Distances"</span><span class="p">,</span> <span class="s2">"orbiter.distances"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Surface"</span><span class="p">,</span> <span class="s2">"orbiter.surface"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Illumination"</span><span class="p">,</span> <span class="s2">"orbiter.illumination"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Vectors"</span><span class="p">,</span> <span class="s2">"orbiter.vectors"</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">tables</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">title</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">sections</span><span class="p">:</span>
+            <span class="n">prefix</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">."</span> <span class="k">if</span> <span class="n">path</span> <span class="k">else</span> <span class="s2">""</span>
+            <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">padding</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="n">Text</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"bold green"</span><span class="p">))</span>
+            <span class="n">previous_group</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">):</span>
+                    <span class="k">continue</span>
+                <span class="n">relative</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span>
+                <span class="k">if</span> <span class="s2">"."</span> <span class="ow">in</span> <span class="n">relative</span> <span class="ow">and</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"orbiter"</span><span class="p">}:</span>
+                    <span class="k">continue</span>
+                <span class="n">group</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">relative</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">group</span> <span class="o">!=</span> <span class="n">previous_group</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">group</span><span class="p">:</span>
+                        <span class="n">heading</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+                            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">group</span><span class="si">}</span><span class="s2">.reference_pixel_location"</span><span class="p">,</span>
+                            <span class="n">group</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="s2">" / "</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                        <span class="p">)</span>
+                        <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="n">Text</span><span class="p">(</span><span class="n">heading</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"bold yellow"</span><span class="p">))</span>
+                    <span class="n">previous_group</span> <span class="o">=</span> <span class="n">group</span>
+                <span class="k">if</span> <span class="n">label</span> <span class="o">!=</span> <span class="s2">"reference_pixel_location"</span><span class="p">:</span>
+                    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span> <span class="n">Text</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+            <span class="n">tables</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span><span class="n">Group</span><span class="p">(</span><span class="o">*</span><span class="n">tables</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Geometry"</span><span class="p">,</span> <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_model_panel</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">,</span>
+        <span class="n">use_symbols</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">leaf_names</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">two_columns</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
+        <span class="n">column_groups</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">two_columns</span> <span class="k">else</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">column_groups</span><span class="p">):</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">()</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+
+        <span class="n">rows</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_flatten_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="n">use_symbols</span><span class="p">)</span>
+        <span class="n">formatted_rows</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span>
+                <span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">leaf_names</span> <span class="k">else</span> <span class="n">name</span><span class="p">)</span>
+                <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>
+                <span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                <span class="s2">" = "</span><span class="p">,</span>
+                <span class="n">value</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">rows</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="n">two_columns</span><span class="p">:</span>
+            <span class="n">midpoint</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">formatted_rows</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+            <span class="n">left_rows</span> <span class="o">=</span> <span class="n">formatted_rows</span><span class="p">[:</span><span class="n">midpoint</span><span class="p">]</span>
+            <span class="n">right_rows</span> <span class="o">=</span> <span class="n">formatted_rows</span><span class="p">[</span><span class="n">midpoint</span><span class="p">:]</span>
+            <span class="n">empty</span> <span class="o">=</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">left_row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">left_rows</span><span class="p">):</span>
+                <span class="n">right_row</span> <span class="o">=</span> <span class="n">right_rows</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">right_rows</span><span class="p">)</span> <span class="k">else</span> <span class="n">empty</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="o">*</span><span class="n">left_row</span><span class="p">,</span> <span class="o">*</span><span class="n">right_row</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">formatted_rows</span><span class="p">:</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="o">*</span><span class="n">row</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">Imaging</span><span class="p">)</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">downsampling</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="n">Text</span><span class="p">(</span><span class="s2">"Downsampling"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"bold yellow"</span><span class="p">),</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_flatten_model</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">downsampling</span><span class="p">,</span> <span class="n">use_symbols</span><span class="o">=</span><span class="n">use_symbols</span><span class="p">):</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span> <span class="s2">" = "</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">Imaging</span><span class="p">)</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">device_temperatures</span><span class="p">:</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="n">Text</span><span class="p">(</span><span class="s2">"Device Temperatures"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"bold yellow"</span><span class="p">),</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">sensor</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">device_temperatures</span><span class="p">:</span>
+                <span class="n">unit</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">temperature_unit</span>
+                <span class="k">if</span> <span class="n">use_symbols</span><span class="p">:</span>
+                    <span class="n">unit</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_unit_symbol</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                    <span class="n">Text</span><span class="p">(</span><span class="n">sensor</span><span class="o">.</span><span class="n">device_name</span><span class="p">),</span> <span class="s2">" = "</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sensor</span><span class="o">.</span><span class="n">temperature</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_housekeeping_panel</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">,</span>
+        <span class="n">use_symbols</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Render housekeeping values together with their measurement units."""</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_measurement_panel</span><span class="p">(</span>
+            <span class="n">title</span><span class="p">,</span>
+            <span class="n">model</span><span class="p">,</span>
+            <span class="n">use_symbols</span><span class="o">=</span><span class="n">use_symbols</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_measurement_panel</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">,</span>
+        <span class="n">use_symbols</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Render model values together with their measurement units."""</span>
+        <span class="n">model_fields</span> <span class="o">=</span> <span class="p">{</span><span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">model</span><span class="p">)}</span>
+        <span class="n">unit_fields</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_model_unit_fields</span><span class="p">(</span><span class="n">model_fields</span><span class="p">)</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
+        <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+        <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">()</span>
+        <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+        <span class="n">unit_field_names</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">unit_fields</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">unit_field_names</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">unit_field</span> <span class="o">=</span> <span class="n">unit_fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">unit</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">unit_field</span><span class="p">)</span> <span class="k">if</span> <span class="n">unit_field</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">unit</span> <span class="ow">and</span> <span class="n">use_symbols</span><span class="p">:</span>
+                <span class="n">unit</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_unit_symbol</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
+            <span class="n">formatted_value</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">unit</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                <span class="s2">" = "</span><span class="p">,</span>
+                <span class="n">formatted_value</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_model_unit_fields</span><span class="p">(</span><span class="n">model_fields</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+        <span class="n">unit_fields</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">field_name</span> <span class="ow">in</span> <span class="n">model_fields</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">field_name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_measurement_unit"</span><span class="p">):</span>
+                <span class="n">value_name</span> <span class="o">=</span> <span class="n">field_name</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"_measurement_unit"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">value_name</span> <span class="ow">in</span> <span class="n">model_fields</span><span class="p">:</span>
+                    <span class="n">unit_fields</span><span class="p">[</span><span class="n">value_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">field_name</span>
+            <span class="k">elif</span> <span class="n">field_name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_unit"</span><span class="p">):</span>
+                <span class="n">value_name</span> <span class="o">=</span> <span class="n">field_name</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"_unit"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">value_name</span> <span class="ow">in</span> <span class="n">model_fields</span><span class="p">:</span>
+                    <span class="n">unit_fields</span><span class="p">[</span><span class="n">value_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">field_name</span>
+        <span class="k">return</span> <span class="n">unit_fields</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_unit_symbol</span><span class="p">(</span><span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">symbols</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"arcmin"</span><span class="p">:</span> <span class="s2">"′"</span><span class="p">,</span>
+            <span class="s2">"arcsec"</span><span class="p">:</span> <span class="s2">"″"</span><span class="p">,</span>
+            <span class="s2">"byte"</span><span class="p">:</span> <span class="s2">"B"</span><span class="p">,</span>
+            <span class="s2">"deg"</span><span class="p">:</span> <span class="s2">"°"</span><span class="p">,</span>
+            <span class="s2">"micrometer"</span><span class="p">:</span> <span class="s2">"µm"</span><span class="p">,</span>
+            <span class="s2">"pixel"</span><span class="p">:</span> <span class="s2">"px"</span><span class="p">,</span>
+            <span class="s2">"second"</span><span class="p">:</span> <span class="s2">"s"</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">return</span> <span class="n">symbols</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_csv_data_panel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Render the product CSV table loaded by pds4_tools."""</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span><span class="n">show_header</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">header_style</span><span class="o">=</span><span class="s2">"bold yellow"</span><span class="p">)</span>
+        <span class="n">csv_structure</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"csv_data"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">csv_structure</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Status"</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"CSV housekeeping data not available"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span>
+                <span class="n">table</span><span class="p">,</span>
+                <span class="n">title</span><span class="o">=</span><span class="s2">"CSV Housekeeping Data"</span><span class="p">,</span>
+                <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span>
+                <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="n">csv_data</span> <span class="o">=</span> <span class="n">csv_structure</span><span class="o">.</span><span class="n">data</span>
+        <span class="n">column_names</span> <span class="o">=</span> <span class="n">csv_data</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">names</span> <span class="ow">or</span> <span class="p">()</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">csv_data</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Parameter"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"First Row"</span><span class="p">,</span> <span class="s2">"Middle Row"</span><span class="p">,</span> <span class="s2">"Last Row"</span><span class="p">):</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">header</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">)</span>
+            <span class="n">first</span> <span class="o">=</span> <span class="n">csv_data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">middle</span> <span class="o">=</span> <span class="n">csv_data</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">csv_data</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
+            <span class="n">last</span> <span class="o">=</span> <span class="n">csv_data</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">column_names</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">column_names</span><span class="p">:</span>
+                    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                        <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_format_csv_value</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="n">name</span><span class="p">]),</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_format_csv_value</span><span class="p">(</span><span class="n">middle</span><span class="p">[</span><span class="n">name</span><span class="p">]),</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_format_csv_value</span><span class="p">(</span><span class="n">last</span><span class="p">[</span><span class="n">name</span><span class="p">]),</span>
+                    <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Value"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">first</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">middle</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">last</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="n">column_names</span><span class="p">:</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Row"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Value"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">row_number</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">csv_data</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">row_number</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">row</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Row"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Parameter"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"Value"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">row_number</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">csv_data</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">column_name</span> <span class="ow">in</span> <span class="n">column_names</span><span class="p">:</span>
+                    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                        <span class="nb">str</span><span class="p">(</span><span class="n">row_number</span><span class="p">),</span>
+                        <span class="n">column_name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_format_csv_value</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">column_name</span><span class="p">]),</span>
+                    <span class="p">)</span>
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span>
+            <span class="n">table</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="s2">"CSV Housekeeping Data"</span><span class="p">,</span>
+            <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span>
+            <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_format_csv_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+<div class="viewcode-block" id="SimbioReader.info">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.SimbioReader.info">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">geocube</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">planes</span> <span class="o">=</span> <span class="n">Table</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Geometry planes"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">heading</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Index"</span><span class="p">,</span> <span class="s2">"Name"</span><span class="p">,</span> <span class="s2">"Dimensions"</span><span class="p">,</span> <span class="s2">"Unit"</span><span class="p">):</span>
+                <span class="n">planes</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">heading</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">plane</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">geocube</span><span class="o">.</span><span class="n">planes</span><span class="p">):</span>
+                <span class="n">metadata</span> <span class="o">=</span> <span class="n">plane</span><span class="o">.</span><span class="n">meta_data</span>
+                <span class="n">dimensions</span> <span class="o">=</span> <span class="s2">" × "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">metadata</span><span class="o">.</span><span class="n">dimensions</span><span class="p">()))</span>
+                <span class="n">planes</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                    <span class="nb">str</span><span class="p">(</span><span class="n">index</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">plane</span><span class="o">.</span><span class="n">id</span><span class="p">),</span> <span class="n">dimensions</span><span class="p">,</span>
+                    <span class="n">metadata</span><span class="p">[</span><span class="s2">"Element_Array"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="n">header</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lvid</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">geocube</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span><span class="n">Group</span><span class="p">(</span><span class="n">header</span><span class="p">,</span> <span class="n">planes</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"SimbioReader Info"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+        <span class="n">dt</span> <span class="o">=</span> <span class="n">Table</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_column</span><span class="p">()</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">justify</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+
+        <span class="n">sep</span> <span class="o">=</span> <span class="s2">" = "</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Channel"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Processing Level"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">processing_level</span><span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Mission Phase"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mission_phase</span><span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Logical Identifier"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lid</span><span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Version"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version_id</span><span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s2">"Title"</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+            <span class="s2">"Data Model Version"</span><span class="p">,</span>
+            <span class="n">sep</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">information_model_version</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+            <span class="s2">"Observation Start Time"</span><span class="p">,</span>
+            <span class="n">sep</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">time_coordinates</span><span class="o">.</span><span class="n">start_utc</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+            <span class="s2">"Observation Stop Time"</span><span class="p">,</span>
+            <span class="n">sep</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">time_coordinates</span><span class="o">.</span><span class="n">end_utc</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+            <span class="s2">"Spacecraft Clock Start Count"</span><span class="p">,</span>
+            <span class="n">sep</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">time_coordinates</span><span class="o">.</span><span class="n">start_scet</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">dt</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+            <span class="s2">"Spacecraft Clock Stop Count"</span><span class="p">,</span>
+            <span class="n">sep</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">time_coordinates</span><span class="o">.</span><span class="n">end_scet</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">Panel</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"SimbioReader Info"</span><span class="p">,</span> <span class="n">border_style</span><span class="o">=</span><span class="s2">"green"</span><span class="p">,</span> <span class="n">expand</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SimbioReader.summary">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.SimbioReader.summary">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Panel</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"segment"</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="ow">in</span> <span class="p">{</span>
+            <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">STC</span><span class="p">,</span>
+            <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">HRIC</span><span class="p">,</span>
+        <span class="p">}:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">ERROR</span><span class="si">}</span><span class="s2">Attribute [blue]</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">[/blue] not available. The current Channel id is </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"segment"</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">ERROR</span><span class="si">}</span><span class="s2">Segment </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> not available."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"filter"</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">==</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">ERROR</span><span class="si">}</span><span class="s2">Attribute [blue]</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">[/blue] not available. The current Channel id is </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">!s}</span><span class="s2"> object has no attribute </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">frame_binning</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the VIHI frame summing factor from the product label."""</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">simbio</span><span class="o">.</span><span class="n">vihi</span><span class="o">.</span><span class="n">frame_parameters</span><span class="o">.</span><span class="n">frame_summing</span>
+
+<div class="viewcode-block" id="SimbioReader.get_segment_by_file">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.SimbioReader.get_segment_by_file">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_segment_by_file</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayStructure</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a VIHI array by data-file name for multi-array products."""</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="n">INSTRUMENT</span><span class="o">.</span><span class="n">VIHI</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data_arrays</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">requested_name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">file_name</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+        <span class="k">for</span> <span class="n">data_array</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_arrays</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_array</span><span class="o">.</span><span class="n">parent_filename</span><span class="p">)</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">requested_name</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">data_array</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="SimbioReader.savePreview">
+<a class="viewcode-back" href="../../simbioreader.html#SimbioReader.SimbioReader.savePreview">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">savePreview</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">img_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"png"</span><span class="p">,</span>
+        <span class="n">quality</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="n">outFolder</span><span class="p">:</span> <span class="n">Path</span><span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">template</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"This is the first version."</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Report that preview generation is no longer supported.</span>
+
+<span class="sd">        .. deprecated::</span>
+<span class="sd">            This method is obsolete and retained temporarily for API</span>
+<span class="sd">            compatibility. It must be removed in a future version.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            img_type: The desired image format. Supported formats are 'png', 'tif', and 'jpg'. Defaults to 'png'.</span>
+<span class="sd">            quality: The quality of the saved image (applicable for 'png' and 'jpg' formats only). Ranges from 0 (worst) to 100 (best). Defaults to 100.</span>
+<span class="sd">            out_folder: The output folder path where the preview image will be saved. Defaults to the same directory as the original Simbio file.</span>
+<span class="sd">            template: name of the PDS4 template that will be generated. If None no template will be written. If the template is not none the img_type</span>
+<span class="sd">                    is forced to png</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            DeprecatedMethodError: Always raised because the method is obsolete.</span>
+<span class="sd">        """</span>
+        <span class="c1"># TODO: Remove savePreview in a future major release.</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"savePreview() is obsolete and will be removed in a future "</span>
+            <span class="s2">"version of SimbioReader."</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">MSG</span><span class="o">.</span><span class="n">WARNING</span><span class="si">}{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">DeprecatedMethodError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"geocube"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"SimbioReader(geocube=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lvid</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"SimbioReader(channel=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"processing_level=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">processing_level</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"lvid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lvid</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"geocube"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"SimbioReader(geocube=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lvid</span><span class="si">!r}</span><span class="s2">)"</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"SimbioReader(channel=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"processing_level=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">processing_level</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"lid=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lid</span><span class="si">!r}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"version_id=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">version_id</span><span class="si">!r}</span><span class="s2">)"</span>
+        <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024–2026, Romolo Politi.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

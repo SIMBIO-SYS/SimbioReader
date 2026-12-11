@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reference &mdash; SimbioReader 0.9.3 documentation</title>
+  <title>API reference &mdash; SimbioReader 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=0e439607"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/documentation_options.js?v=fc837d61"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -42,14 +42,15 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tools.html">Tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="class-map.html">Class map</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cli.html">CLI</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Reference</a><ul>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="simbioreader.html">SimbioReader</a></li>
-<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html">simbioInfo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Typed metadata models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html">Mission reference data</a></li>
 </ul>
 </li>
 </ul>
@@ -68,7 +69,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Reference</li>
+      <li class="breadcrumb-item active">API reference</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/reference.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -78,13 +79,41 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="reference">
-<h1>Reference<a class="headerlink" href="#reference" title="Link to this heading"></a></h1>
+  <section id="api-reference">
+<h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h1>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="simbioreader.html">SimbioReader</a></li>
-<li class="toctree-l1"><a class="reference internal" href="simbioinfo.html">simbioInfo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="simbioreader.html">SimbioReader</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="simbioreader.html#SimbioReader.SimbioReader"><code class="docutils literal notranslate"><span class="pre">SimbioReader</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioreader.html#supporting-value-objects">Supporting value objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioreader.html#module-SimbioReader.exceptions">Exceptions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">Typed metadata models</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.simbio_class">SIMBIO and instruments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.stc_class">STC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.hric_class">HRIC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.vihi_class">VIHI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.display_class">Display</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.imaging_class">Imaging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.geometry_class">Geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#module-SimbioReader.simbio_classes.reference_class">References</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="simbioinfo.html">Mission reference data</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.Filter"><code class="docutils literal notranslate"><span class="pre">Filter</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.Phase"><code class="docutils literal notranslate"><span class="pre">Phase</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.SubPhase"><code class="docutils literal notranslate"><span class="pre">SubPhase</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.Test"><code class="docutils literal notranslate"><span class="pre">Test</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.compare_str"><code class="docutils literal notranslate"><span class="pre">compare_str()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.get_phase"><code class="docutils literal notranslate"><span class="pre">get_phase()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.get_subphase"><code class="docutils literal notranslate"><span class="pre">get_subphase()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.get_subphases_by_phase"><code class="docutils literal notranslate"><span class="pre">get_subphases_by_phase()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.get_test_by_subphase"><code class="docutils literal notranslate"><span class="pre">get_test_by_subphase()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#SimbioReader.simbioInfo.show_filters"><code class="docutils literal notranslate"><span class="pre">show_filters()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="simbioinfo.html#module-SimbioReader.mission_phases">Mission phase table</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </section>
@@ -100,7 +129,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Romolo Politi.</p>
+    <p>&#169; Copyright 2024–2026, Romolo Politi.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
