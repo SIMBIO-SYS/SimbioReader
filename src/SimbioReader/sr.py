@@ -1,260 +1,51 @@
-import hashlib
+import re
+from dataclasses import dataclass, fields, is_dataclass
 from datetime import datetime
 
 # from SimbioReader.version import version
 from importlib.metadata import version as get_version
 from pathlib import Path
-from xml.dom.minidom import Document, Element, parse, parseString
 
-import numpy as np
-import pandas as pd
-from dateutil import parser
-from mystrtools import convert_case
-from PIL import Image as im
+import lxml.etree as etree
+import pds4_tools
+from loguru import logger
+from pds4_tools.reader.array_objects import ArrayStructure
+from pds4_tools.reader.table_objects import TableStructure
 from rich.columns import Columns
-from rich.console import Console
+from rich.console import Console, Group
 from rich.panel import Panel
 from rich.table import Table
+from rich.text import Text
 from semantic_version_tools import Vers
-from update_checker import UpdateChecker
 
 from SimbioReader.constants import MSG
-from SimbioReader.exceptions import SizeError
-from SimbioReader.filters_tools import Filter
-from SimbioReader.tools import (
-    gen_filename,
-    getElement,
-    getValue,
-    lidUpdate,
-    lvidUpdate,
-    pretty_print,
-    updateXML,
+from SimbioReader.exceptions import DeprecatedMethodError, LoadingError
+from SimbioReader.geocube import GeoCube
+from SimbioReader.simbio_classes import (
+    INSTRUMENT,
+    Compression,
+    Display,
+    Geometry,
+    Hric,
+    Imaging,
+    Reference,
+    Simbio,
+    Stc,
+    Vihi,
+    instruments,  # noqa: F401 - compatibility re-export
 )
+from SimbioReader.version_check import check_pypi_version
 
-version = Vers(get_version("SimbioReader"))
+installed_version = get_version("SimbioReader")
+version = Vers(installed_version)
 
 __version__ = version.full()
 
 
-class Detector:
-    """
-    A class representing a detector in a SIMBIO-SYS image.
-
-    This class extracts and initializes various attributes related to a detector
-    in a SIMBIO-SYS image, such as the first line, first sample, and number of lines.
-
-    Args:
-        dat (Element): An XML Element containing the detector information.
-
-    Attributes:
-        first_line (int): The first line number of the detector.
-        first_sample (int): The first sample number of the detector.
-        lines (int): The number of lines in the detector.
-    """
-
-    def __init__(self, dat: Element) -> None:
-        detector = getElement(dat, "img:Subframe")
-        self.first_line = int(getValue(detector, "img:first_line"))
-        self.first_sample = int(getValue(detector, "img:first_sample"))
-        self.lines = int(getValue(detector, "img:lines"))
-        self.samples = int(getValue(detector, "img:samples"))
-        self.line_fov = float(getValue(detector, "img:line_fov"))
-        self.sample_fov = float(getValue(detector, "img:sample_fov"))
-
-    def __str__(self) -> str:
-        """
-        Returns a string representation of the Detector object.
-
-        Returns:
-            str: A string representation of the Detector object.
-        """
-        return "Detector object"
-
-    def __repr__(self) -> str:
-        """
-        Returns a string representation of the Detector object for debugging.
-
-        Returns:
-            str: A string representation of the Detector object.
-        """
-        return self.__str__()
-
-    def show(self, title="Detector") -> Panel:
-        """
-        Displays the detector information in a formatted table.
-
-        Returns:
-            Panel: A Panel object containing the formatted detector information.
-        """
-        sep = " = "
-        dt = Table.grid()
-        dt.add_column(style="yellow", justify="right")
-        dt.add_column()
-        dt.add_column(style="cyan", justify="left")
-        dt.add_row("First Line", sep, str(self.first_line))
-        dt.add_row("First Sample", sep, str(self.first_sample))
-        dt.add_row("Lines", sep, str(self.lines))
-        dt.add_row("Samples", sep, str(self.samples))
-        dt.add_row("Line FOV", sep, str(self.line_fov))
-        dt.add_row("Sample FOV", sep, str(self.sample_fov))
-        return Panel(dt, title=title, border_style="yellow", expand=False)
 
 
-class DataStructure:
-    """
-    A class representing the data structure of a SIMBIO-SYS file.
-
-    This class extracts and initializes various attributes related to the data
-    structure of a SIMBIO-SYS file, such as creation time, file size, and axes
-    configuration, based on an XML Element.
-
-    Args:
-        dat (Element): An XML Element containing the data structure information.
-        channel (str): The channel identifier (e.g., 'HRIC', 'STC', 'VIHI').
-
-    Attributes:
-        creation_time (datetime): The creation time of the file.
-        file_size (int): The size of the file.
-        md5 (str): The MD5 checksum of the file.
-        axes (int): The number of axes in the data structure.
-        band (int): The band information (default is 1).
-        data_type (str): The type of data (e.g., 'UnsignedLSB2', 'IEEE754LSBSingle').
-
-    """
-
-    def __init__(self, dat: Element, channel: str):
-        # fao=getElement(dat,'File_Area_Observational')
-        fl = getElement(dat, "File")
-        self.creation_time = parser.parse(getValue(fl, "creation_date_time"))
-        self.file_size = int(getValue(fl, "file_size"))
-        self.md5 = getValue(fl, "md5_checksum")
-        self.axes = int(getValue(dat, "axes"))
-        self.band = None
-        if self.axes == 3 and channel != "vihi":
-            raise ValueError("The number of axes is wrong for the channel")
-        self.axis_order = []
-        self.axis_names = {}
-        for i in range(self.axes):
-            axis = getElement(dat, "Axis_Array", i)
-            axis_name = getValue(axis, "axis_name").lower()
-            elements = int(getValue(axis, "elements"))
-            sequence = int(getValue(axis, "sequence_number"))
-            self.axis_order.append((sequence, elements))
-            self.axis_names[sequence] = axis_name
-            setattr(self, axis_name, elements)
-        if self.axes == 3:
-            dat = getElement(dat, "Array_3D_Spectrum")
-        elif self.axes == 2:
-            dat = getElement(dat, "Array_2D_Image")
-        self.offset = int(getValue(dat, "offset"))
-        self.axis_index_order = getValue(dat, "axis_index_order")
-        self.data_type = getValue(dat, "data_type")
-        if self.band is None:
-            self.band = 1
-
-    def __str__(self) -> str:
-        """
-        Returns a string representation of the Datastructure.
-
-        Returns:
-            str: A string in the format 'DataStructure Object'.
-        """
-        return "DataStructure object"
-
-    def __repr__(self) -> str:
-        """
-        Returns a string representation for debugging purposes.
-
-        Returns:
-            str: A string in the format 'DataStructure Object'.
-        """
-        return self.__str__()
-
-    def show(self, title="Data Structure") -> Panel:
-        """
-        Displays the data structure information in a formatted table.
-
-        Returns:
-            Panel: A rich Panel object containing the formatted table of data structure information.
-        """
-        sep = " = "
-        dt = Table.grid()
-        dt.add_column(style="yellow", justify="right")
-        dt.add_column()
-        dt.add_column(style="cyan", justify="left")
-        for item in self.__dict__:
-            dt.add_row(item, sep, str(self.__dict__[item]))
-        # dt.add_row('Creation Time',sep,datetime.strftime(self.creation_time,"%Y-%m-%d"))
-        # dt.add_row('File Size',sep,str(self.file_size))
-        # dt.add_row('MD5 Checksum',sep,self.md5)
-        # dt.add_row('Axes',sep,str(self.axes))
-        return Panel(dt, title=title, border_style="yellow", expand=False)
-
-
-class HK:
-    """
-    A class representing housekeeping data for a SIMBIO-SYS image.
-
-    This class initializes various attributes from a pandas DataFrame containing
-    housekeeping data and provides methods to display this information.
-
-    Args:
-        df (pd.DataFrame): A pandas DataFrame containing housekeeping data.
-
-    Attributes:
-        df (pd.DataFrame): The DataFrame containing housekeeping data.
-    """
-
-    def __init__(self, df: pd.DataFrame):
-        """
-        Initializes the HK object by extracting information from the DataFrame.
-
-        Args:
-            df (pd.DataFrame): A pandas DataFrame containing housekeeping data.
-        """
-        self.df = df
-        for i in df.columns:
-            if type(df[i].values[0]) is str:
-                val = df[i].values[0].strip()
-            else:
-                val = df[i].values[0]
-            setattr(self, i.strip().lower(), val)
-
-    def show(self) -> Panel:
-        """
-        Displays the housekeeping information in a formatted table.
-
-        Returns:
-            Panel: A Panel object containing the formatted housekeeping information.
-        """
-        sep = " = "
-        dt = Table.grid()
-        dt.add_column(style="yellow", justify="right")
-        dt.add_column()
-        dt.add_column(style="cyan", justify="left")
-        for i in self.df.columns:
-            dt.add_row(
-                convert_case(i,"space").title(), sep, f"{self.df[i].values[0]}".strip()
-            )
-        return Panel(dt, title="HouseKeeping", border_style="yellow", expand=False)
-
-    def __str__(self) -> str:
-        """
-        Returns a string representation of the HK object.
-
-        Returns:
-            str: A string representation of the HK object.
-        """
-        return "HK object"
-
-    def __repr__(self) -> str:
-        """
-        Returns a string representation of the HK object for debugging.
-
-        Returns:
-            str: A string representation of the HK object.
-        """
-        return self.__str__()
+# TODO: Implemnt informatio after the improve of the target information
+# Class used in 1.0
 
 
 class Target:
@@ -281,397 +72,438 @@ class Target:
         return self.__str__()
 
 
-class SimbioObject:
-    def __init__(
-        self,
-        file_name: str,
-        channel: str,
-        imaging: Element,
-        geometry: Element,
-        file_obs: Element,
-        filter_name: Path | str | None = None,
-        console: Console= Console(),
-        debug: bool = False,
-        verbose: bool = False,
-    ):
-        self.console = console
-        self.file_name = Path(file_name)
-        self.filter_name = filter_name
-        self.channel = channel
-        self.imaging = imaging
-        self.geometry = geometry
-        self.debug = debug
-        self.exposure_time = getValue(imaging, "img:exposure_duration")
-        subFrame = getElement(imaging, "img:Subframe")
-        self.firstLine = int(getValue(subFrame, "img:first_line"))
-        self.firstSample = int(getValue(subFrame, "img:first_sample"))
-        self.lines = int(getValue(subFrame, "img:lines"))
-        self.samples = int(getValue(subFrame, "img:samples"))
-        self.lineFov = float(getValue(subFrame, "img:line_fov"))
-        self.sampleFov = float(getValue(subFrame, "img:sample_fov"))
-        self.data_structure = DataStructure(file_obs, self.channel)
-        self.samples = self.data_structure.sample
-        self.lines = self.data_structure.line
-        self.bands = self.data_structure.band
-        if self.channel.upper() != "VIHI":
-            flt = getElement(imaging, "img:Optical_Filter")
-            self.filter = Filter(
-                channel=self.channel, name=getValue(flt, "img:filter_name")
-            )
-        self.detector = Detector(imaging)
-        dtypes = {"UnsignedLSB2": np.dtype("<u2"), "IEEE754LSBSingle": np.dtype("<f4")}
-        try:
-            dtype = dtypes[self.data_structure.data_type]
-        except KeyError as exc:
-            raise ValueError(f"Unsupported data type: {self.data_structure.data_type}") from exc
-        shape = tuple(size for _, size in sorted(self.data_structure.axis_order))
-        count = int(np.prod(shape))
-        offset = self.data_structure.offset
-        expected = offset + count * dtype.itemsize
-        actual = self.file_name.stat().st_size
-        if offset < 0:
-            raise ValueError("Array offset cannot be negative")
-        if actual < expected:
-            raise SizeError(actual * 8, expected * 8)
-        if verbose:
-            console.print(f"{MSG.INFO}Loading: {self.file_name}")
-            console.print(f"{MSG.INFO}Image size: {shape}")
-        orders = {"Last Index Fastest": "C", "First Index Fastest": "F"}
-        try:
-            order = orders[self.data_structure.axis_index_order]
-        except KeyError as exc:
-            raise ValueError("Unsupported axis index order") from exc
-        self.img = np.fromfile(self.file_name, dtype=dtype, count=count, offset=offset)
-        self.img = self.img.reshape(shape, order=order)
-        if self.data_structure.axes == 3 and self.lines == 1:
-            line_axis = next(
-                index for index, (sequence, _) in enumerate(sorted(self.data_structure.axis_order))
-                if self.data_structure.axis_names[sequence] == "line"
-            )
-            self.img = self.img.squeeze(axis=line_axis)
-        if verbose:
-            self.console.print(
-                f"{MSG.INFO}Dimension of the old image array: {self.img.ndim}"
-            )
-            # print(f"Size of the old image array: {self.img.size}")
-
-    def show(self) -> Panel:
-        sep = " =  "
-        tb = Table.grid()
-        tb.add_column(style="yellow", justify="right")
-        tb.add_column()
-        tb.add_column()
-        tb.add_row("File Name", sep, str(self.file_name))
-        if self.channel != "vihi":
-            tb.add_row("Filter Name", sep, self.filter_name)
-        tb.add_row("Channel", sep, self.channel.upper())
-        tb.add_row("Exposure Time (s)", sep, str(self.exposure_time))
-        pl = Panel(
-            tb, title="Simbio Filter General Info", border_style="cyan", expand=False
-        )
-        columns = [pl, self.data_structure.show(), self.detector.show()]
-        if self.channel != "vihi":
-            columns.insert(1, self.filter.show())
-        return Panel(
-            Columns(columns),
-            title=(f"Segment {self.file_name.name} Info" if self.channel == "vihi"
-                   else f"Filter {self.filter_name.upper()} Info"),
-            border_style="magenta",
-            expand=False,
-        )
-
-    def __str__(self):
-        return f"Filter(name={self.filter_name})"
-
-    def __repr__(self):
-        return self.__str__()
-
-    def savePreview(
-        self,
-        img_type: str = "png",
-        quality: int = 100,
-        outFolder: Path | None = None,
-        tree: Document | None = None,
-    ) -> str | None:
-        new_filename = gen_filename(self.file_name)
-        if img_type in ["png", "tif"]:
-            data = im.fromarray(self.img)
-            image_file = f"{outFolder}/{new_filename}.{img_type}"
-            if self.debug:
-                self.console.print(
-                    f"{MSG.DEBUG}Saving image {Path(image_file).name} with quality {quality}"
-                )
-            if "cal" in self.file_name.stem:
-                data.convert("RGB").save(image_file, quality=quality)
-            else:
-                data.save(image_file, quality=quality)
-            if tree:
-                fab = tree.createElement("File_Area_Browse")
-                fl = tree.createElement("File")
-                fln = tree.createElement("file_name")
-                fln.appendChild(tree.createTextNode(f"{new_filename}.{img_type}"))
-                fl.appendChild(fln)
-                fl_ct = tree.createElement("creation_date_time")
-                creatTime = datetime.now()
-                fl_ct.appendChild(tree.createTextNode(creatTime.strftime("%Y-%m-%d")))
-                fl.appendChild(fl_ct)
-                fl_fs = tree.createElement("file_size")
-                fl_fs.appendChild(
-                    tree.createTextNode(str(Path(image_file).stat().st_size))
-                )
-                fl_fs.setAttribute("unit", "byte")
-                fl.appendChild(fl_fs)
-                fl_md5 = tree.createElement("md5_checksum")
-                fl_md5.appendChild(
-                    tree.createTextNode(
-                        hashlib.md5(open(image_file, "rb").read()).hexdigest()
-                    )
-                )
-                fl.appendChild(fl_md5)
-                fab.appendChild(fl)
-
-                enc_img = tree.createElement("Encoded_Image")
-                enc_offset = tree.createElement("offset")
-                enc_offset.appendChild(tree.createTextNode("0"))
-                enc_offset.setAttribute("unit", "byte")
-                enc_stid = tree.createElement("encoding_standard_id")
-                enc_stid.appendChild(tree.createTextNode("PNG"))
-                enc_img.appendChild(enc_offset)
-                enc_img.appendChild(enc_stid)
-
-                fab.appendChild(enc_img)
-                return fab
-        elif img_type == "jpg":
-            data = im.fromarray(self.img, mode="L")
-            # print(data.getpixel((50,50)))
-            data.save(f"{outFolder}/{new_filename}.{img_type}", quality=quality)
-        # print(self.img[0,0])
+# ==============================================================
 
 
-class Data:
-    def __init__(
-        self,
-        channel: str,
-        level: str,
-        source_path: Path,
-        file_obs: list,
-        imaging: list,
-        geometry: list,
-        debug: bool = False,
-        verbose: bool = False,
-        console=None,
-    ):
-        if console is None:
-            self.console = Console()
-        else:
-            self.console = console
-        self.channel = channel
-        if self.channel == "vihi":
-            self.segments = []
-            self.seg_number = 0
-        else:
-            self.filters = []
-
-        self.items_number = len(file_obs)
-
-        self.level = level
-        for i, fo in enumerate(file_obs):
-            file_name = source_path.joinpath(getValue(fo, "file_name"))
-            if verbose or debug:
-                self.console.print(
-                    f"{MSG.INFO}Processing file {i + 1}/{self.items_number}: {file_name.name}"
-                )
-            if not file_name.exists():
-                raise FileNotFoundError(f"The data file {file_name} does not exist.")
-            if file_name.suffix.lower() == ".csv":
-                # read CSV file
-                if verbose or debug:
-                    self.console.print(f"{MSG.INFO}Reading CSV file: {file_name}")
-                df = pd.read_csv(file_name, sep=",", header=0)
-                self.hk = HK(df)
-            elif file_name.suffix.lower() in [".qub", ".dat"]:
-                if channel in ["stc", "hric"]:
-                    filter = getValue(imaging[i], "img:filter_name")
-                    self.filters.append(filter.lower())
-                    setattr(
-                        self,
-                        f"filter_{filter.lower()}",
-                        SimbioObject(
-                            file_name,
-                            filter_name=filter,
-                            channel=channel,
-                            imaging=imaging[i],
-                            geometry=geometry[i],
-                            file_obs=file_obs[i],
-                            console=self.console,
-                            debug=debug,
-                            verbose=verbose,
-                        ),
-                    )
-
-                    if debug:
-                        self.console.print(f"{MSG.DEBUG}Found filter: {filter}")
-                    pass
-                else:
-                    self.seg_number += 1
-                    self.segments.append(f"segment_{self.seg_number:03}")
-                    setattr(
-                        self,
-                        f"segment_{self.seg_number:03}",
-                        SimbioObject(
-                            file_name,
-                            channel=channel,
-                            imaging=imaging[i],
-                            geometry=geometry[i],
-                            file_obs=file_obs[i],
-                            console=self.console,
-                            debug=debug,
-                            verbose=verbose,
-                        ),
-                    )
-                    pass
-
-    def savePreview(
-        self,
-        img_type: str = "png",
-        quality: int = 100,
-        outFolder: Path = None,
-        tree: Document = None,
-    ) -> str | None:
-        if self.channel == "vihi":
-            seg_prevs = []
-            for item in self.segments:
-                disp = getattr(self, f"{item}")
-                seg_prevs.append(
-                    disp.savePreview(
-                        img_type=img_type,
-                        quality=quality,
-                        outFolder=outFolder,
-                        tree=tree,
-                    )
-                )
-            return seg_prevs
-        else:
-            filter_prevs = []
-            for item in self.filters:
-                disp = getattr(self, f"filter_{item.lower()}")
-                filter_prevs.append(
-                    disp.savePreview(
-                        img_type=img_type,
-                        quality=quality,
-                        outFolder=outFolder,
-                        tree=tree,
-                    )
-                )
-            return filter_prevs
-
-    def __str__(self):
-        return f"Data(channel={self.channel}, level={self.level}, items_number={self.items_number})"
-
-    def __repr__(self):
-        return self.__str__()
+@dataclass
+class TimeCoordinates:
+    start_utc: datetime
+    end_utc: datetime
+    start_scet: str
+    end_scet: str
 
 
+@dataclass
+class SoftwareContext:
+    software_name: str
+    version: str
+
+
+@dataclass(slots=True, init=False, frozen=True)
 class SimbioReader:
+    console: Console
+    # Data Files
+    image_file: Path
+    image_data: ArrayStructure
+    data_arrays: tuple[ArrayStructure, ...]
+    lblx_file: Path
+    pdsLabel: str
+    csv_file: Path
+    csv_data: TableStructure
+    cube_file: Path
+    cube_data: ArrayStructure
+    geocube: GeoCube | None
+
+    # label values
+    channel: INSTRUMENT
+    title: str
+    processing_level: str
+    lid: str
+    version_id: str
+    information_model_version: str
+    mission_phase: str
+
+    time_coordinates: TimeCoordinates
+    target: Target
+    software_context: SoftwareContext
+    simbio: Simbio
+    display: Display
+    imaging: Imaging
+    geometry: Geometry
+    reference: Reference
+
+    debug: bool
+    verbosity: int
+
     def __init__(
         self,
         file_path: Path,
         debug: bool = False,
-        verbose: bool = False,
-        console=None,
+        verbose: int = 0,
+        console: Console | None = None,
         updateCheck: bool = True,
     ):
+        if debug:
+            logger.debug("Initializing SimbioReader")
+        # Initialize the console
+        object.__setattr__(self, "console", console if console else Console())
+
+        # Set the debug and verbosity sttributes
+        object.__setattr__(self, "debug", debug)
+        object.__setattr__(self, "verbosity", verbose)
+
         # Initialize the SimbioReader with a file path and optional console for output
-        self.pdsLabel: Path | None = None
-        self.debug = debug
-        if console is None:
-            self.console = Console()
-        else:
-            self.console = console
+
         if updateCheck:
-            checker = UpdateChecker()
-            result = checker.check("SimbioReader", version.short())
-            if result:
-                # TODO: Check this part after the delivery on pypi.org
-                self.console.print(result)
+            if self.debug:
+                logger.debug("Checking for updates on PyPI")
+            result = check_pypi_version("SimbioReader", installed_version)
+            if result and result.update_available:
+                self.console.print(
+                    f"{MSG.WARNING} Version {result.current} of SimbioReader is outdated. "
+                    f"Version {result.latest} is available."
+                )
+            elif result and result.local_is_newer:
+                self.console.print(
+                    f"{MSG.INFO}Local version {result.current} of SimbioReader "
+                    f"is newer than version {result.latest} available on PyPI.\n \t[yellow bold]This is a developing version [/]"
+                )
+        # Check the file existence
+        file_path = Path(file_path)
+        if not file_path.exists():
+            message = f"The input file {file_path.name} does not exists"
+            logger.critical(message)
+            raise FileNotFoundError(message)
 
-        if debug:
-            self.console.print(
-                f"{MSG.DEBUG}Initializing SimbioReader with file path: {file_path}"
+        # Check the input type
+        if file_path.is_file():
+            # Check the input file suffix
+            match file_path.suffix:
+                case ".lblx":
+                    object.__setattr__(self, "lblx_file", file_path)
+                case ".dat" | ".qub" | ".csv" | ".geo":
+                    if file_path.with_suffix(".lblx").exists():
+                        object.__setattr__(
+                            self, "lblx_file", file_path.with_suffix(".lblx")
+                        )
+                    else:
+                        message = f"No lblx file associated to {file_path.name}. Not valid PDS4 file"
+                        logger.critical(message)
+                        self.console.print(f"{MSG.CRITICAL}{message}")
+                        raise ValueError(message)
+                case _:
+                    message = f"The {file_path.suffix} is not a valid suffix"
+                    logger.critical(message)
+                    self.console.print(f"{MSG.CRITICAL}{message}")
+                    raise ValueError(message)
+        elif file_path.is_dir():
+            file_list = list(file_path.rglob("**/*.lblx"))
+            match len(file_list):
+                case 0:
+                    message = (
+                        "No lblx file found, not a valid PDS4 file found in the folder"
+                    )
+                    self.console.print(f"{MSG.CRITICAL}{message}")
+                    logger.critical(message)
+                    raise FileNotFoundError(message)
+                case 1:
+                    object.__setattr__(self, "lblx_file", file_list[0])
+                case x if x > 1:
+                    message = (
+                        "Multiple lblx found in the folder. Please specify a lblx file"
+                    )
+                    self.console.print(f"{MSG.CRITICAL}{message}")
+                    logger.critical(message)
+                    raise ValueError(message)
+            pass
+
+        object.__setattr__(self, "pdsLabel", str(self.lblx_file))
+
+        # Load the data
+        try:
+            data = pds4_tools.read(
+                filename=self.pdsLabel, no_scale=True, quiet=True, lazy_load=True
             )
-        # Check the filename extension
-        if isinstance(file_path, str):
-            file_path = Path(file_path)
+        except Exception as exc:
+            message = f"Unable to read the PDS4 product: {exc}"
+            raise LoadingError(self.lblx_file.name, message) from exc
 
-        self.pdsLabel = self.label_name(file_path)
+        # Data summary
+        if self.verbosity or self.debug:
+            logger.info("Loaded {} PDS4 structures from {}", len(data.structures), self.lblx_file.name)
 
-        # check if the file exists
-        if debug:
-            self.console.print(f"{MSG.DEBUG}Checking if file exists: {self.pdsLabel}")
-        if self.pdsLabel is None or not self.pdsLabel.exists():
-            # self.console.print(f"[red]Error:[/red] The file {self.pdsLabel} does not exist.")
-            raise FileNotFoundError(f"The file {self.pdsLabel} does not exist.")
+        # Initialize the dat/qub file and csv file
+        data_arrays = []
+        logged_csv_files = set()
+        for item in data.structures:
+            if item.type.startswith("Array_"):
+                data_arrays.append(item)
+            match item.type:
+                case "Table_Delimited":
+                    object.__setattr__(self, "csv_file", Path(item.parent_filename))
+                    if (self.verbosity or self.debug) and self.csv_file not in logged_csv_files:
+                        logger.info("Identified a CSV file ({})", self.csv_file.name)
+                        logged_csv_files.add(self.csv_file)
+                    object.__setattr__(self, "csv_data", item)
+                    pass
+                case "Array_2D_Image":
+                    object.__setattr__(self, "image_file", Path(item.parent_filename))
+                    if self.verbosity or self.debug:
+                        logger.info("Identified a 2D image file ({})", self.image_file.name)
+                    object.__setattr__(self, "image_data", item)
+                case "Array_3D_Spectrum":
+                    object.__setattr__(self, "cube_file", Path(item.parent_filename))
+                    if self.verbosity or self.debug:
+                        logger.info("Identified a VIHI cube ({})", self.cube_file.name)
+                    object.__setattr__(self, "cube_data", item)
+                    pass
+                case _:
+                    pass
+        object.__setattr__(self, "data_arrays", tuple(data_arrays))
 
-        if verbose or debug:
-            self.console.print(f"{MSG.INFO}Reading PDS label file: {self.pdsLabel}")
-        label = parse(self.pdsLabel.as_posix())
-        self.channel = getValue(label, "psa:identifier").lower()
-        if self.channel not in ["stc", "hric", "vihi"]:
-            raise ValueError(f"Unknown channel '{self.channel}' found in label.")
-        self.level = getValue(label, "processing_level").lower()
-        self.lid = getValue(label, "logical_identifier")
-        self.version = getValue(label, "version_id")
-        self.title = getValue(label, "title")
-        self.dataModelVersion = getValue(label, "information_model_version")
-        mission_phase = getElement(label, "psa:Mission_Phase")
-        self.phaseName = getValue(mission_phase, "psa:name")
-        if debug:
-            self.console.print(
-                f"{MSG.DEBUG}Initialized SimbioReader with channel: {self.title}, version: {self.level}, Datamodel: {self.dataModelVersion}"
+        # Read the lblx file to initialize the variables
+        tree = etree.parse(self.lblx_file)
+        root = tree.getroot()
+        object.__setattr__(self, "geocube", None)
+        if etree.QName(root).localname == "Product_Ancillary":
+            geocube = GeoCube.from_product(self.lblx_file, root, self.data_arrays)
+            if file_path.suffix == ".geo" and file_path.resolve() != geocube.file.resolve():
+                raise LoadingError(self.pdsLabel, f"Label does not describe {file_path.name}")
+            object.__setattr__(self, "geocube", geocube)
+            object.__setattr__(self, "lid", geocube.lid)
+            object.__setattr__(self, "version_id", geocube.version_id)
+            object.__setattr__(self, "title", geocube.title)
+            object.__setattr__(self, "information_model_version", geocube.information_model_version)
+            if geocube.reference is not None:
+                object.__setattr__(self, "reference", geocube.reference)
+            return
+        if file_path.suffix == ".geo":
+            raise LoadingError(self.pdsLabel, "Expected a GeoCube ancillary label")
+
+        # Namespace definition
+        namespaces = {
+            "pds": root.nsmap[None],
+            "psa": root.nsmap["psa"],
+            "disp": root.nsmap["disp"],
+            "img": root.nsmap["img"],
+            "geom": root.nsmap["geom"],
+            "bc_mpo_simbio-sys": root.nsmap["bc_mpo_simbio-sys"],
+        }
+
+        def set_value(xpath, attribute):
+            item = root.xpath(f"string({xpath})", namespaces=namespaces)
+            object.__setattr__(self, attribute, item)
+
+        # Identication of the channel
+        channel_name = (
+            root.xpath(
+                "string(./pds:Observation_Area/pds:Mission_Area/"
+                "psa:Sub-Instrument/psa:identifier)",
+                namespaces=namespaces,
             )
-
-        # Observation Time
-
-        obsArea = getElement(label, "Observation_Area")
-        timeCoords = getElement(obsArea, "Time_Coordinates")
-        self.startTime = parser.parse(
-            getValue(timeCoords, "start_date_time"), ignoretz=True
+            .upper()
+            .strip()
         )
-        self.stopTime = parser.parse(
-            getValue(timeCoords, "stop_date_time"), ignoretz=True
-        )
+        if self.debug:
+            logger.debug("Identified instrument channel {}", channel_name)
+        try:
+            channel = INSTRUMENT(channel_name)
+        except ValueError as exc:
+            message = (
+                f"The sub-Instrument {channel_name} is not a valid "
+                "SIMBIO-SYS sub-instrument"
+            )
+            self.console.print(f"{MSG.CRITICAL}{message}")
+            logger.critical(message)
+            raise ValueError(message) from exc
+        object.__setattr__(self, "channel", channel)
 
-        self.start_scet = getValue(label, "psa:spacecraft_clock_start_count")
-        self.stop_scet = getValue(label, "psa:spacecraft_clock_stop_count")
-        if debug:
-            self.console.print(
-                f"{MSG.DEBUG}Observation start time: {self.startTime}, stop time: {self.stopTime}"
+        # get Data Title
+        set_value("./pds:Identification_Area/pds:title", "title")
+        # get the processing level
+        IDENTIFICATION_AREA = "/pds:Product_Observational[1]/pds:Identification_Area[1]"
+        OBSERVATION_AREA = "/pds:Product_Observational[1]/pds:Observation_Area[1]"
+        set_value(
+            "/pds:Product_Observational[1]/pds:Observation_Area[1]/pds:Primary_Result_Summary[1]/pds:processing_level[1]",
+            "processing_level",
+        )
+        set_value(f"{IDENTIFICATION_AREA}/pds:logical_identifier[1]", "lid")
+        set_value(f"{IDENTIFICATION_AREA}/pds:version_id[1]", "version_id")
+        set_value(
+            f"{IDENTIFICATION_AREA}/pds:information_model_version[1]",
+            "information_model_version",
+        )
+        set_value(
+            f"{OBSERVATION_AREA}/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:Mission_Phase[1]/psa:name[1]",
+            "mission_phase",
+        )
+        if self.debug:
+            logger.debug(
+                "Product metadata: channel={}, level={}, data model={}",
+                channel_name, self.processing_level, self.information_model_version,
             )
-            self.console.print(
-                f"{MSG.DEBUG}Spacecraft clock start count: {self.start_scet}, stop count: {self.stop_scet}"
-            )
+
+        # Time coordinates
+        def read_utc_time(field: str) -> datetime:
+            xpath = f"{OBSERVATION_AREA}/pds:Time_Coordinates[1]/pds:{field}[1]"
+            value = root.xpath(f"string({xpath})", namespaces=namespaces)
+            dateformat = "%Y-%m-%dT%H:%M:%S.%fZ" if "." in value else "%Y-%m-%dT%H:%M:%SZ"
+            return datetime.strptime(value, dateformat)
+
+        start = read_utc_time("start_date_time")
+        end = read_utc_time("stop_date_time")
+        xpath = f"{OBSERVATION_AREA}/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:spacecraft_clock_start_count[1]"
+        start_scet = root.xpath(f"string({xpath})", namespaces=namespaces)
+        xpath = f"{OBSERVATION_AREA}/pds:Mission_Area[1]/psa:Mission_Information[1]/psa:spacecraft_clock_stop_count[1]"
+        end_scet = root.xpath(f"string({xpath})", namespaces=namespaces)
+        object.__setattr__(
+            self, "time_coordinates", TimeCoordinates(start, end, start_scet, end_scet)
+        )
+        if self.debug:
+            logger.debug("Time coordinates: {}", self.time_coordinates)
 
         # Target Information
-        targetInfo = getElement(obsArea, "Target_Identification")
-        self.target = Target(
-            name=getValue(targetInfo, "name"), target_type=getValue(targetInfo, "type")
+        object.__setattr__(
+            self,
+            "target",
+            Target(
+                root.xpath(
+                    f"string({OBSERVATION_AREA}/pds:Target_Identification[1]/pds:name[1])",
+                    namespaces=namespaces,
+                ),
+                root.xpath(
+                    f"string({OBSERVATION_AREA}/pds:Target_Identification[1]/pds:type[1])",
+                    namespaces=namespaces,
+                ),
+            ),
+        )
+        if self.debug:
+            logger.debug("Target: {}", self.target)
+
+        # Software Context
+
+        object.__setattr__(
+            self,
+            "software_context",
+            SoftwareContext(
+                root.xpath(
+                    f"string({OBSERVATION_AREA}/pds:Mission_Area[1]/psa:Processing_Context[1]/psa:processing_software_title[1])",
+                    namespaces=namespaces,
+                ),
+                root.xpath(
+                    f"string({OBSERVATION_AREA}/pds:Mission_Area[1]/psa:Processing_Context[1]/psa:processing_software_version[1])",
+                    namespaces=namespaces,
+                ),
+            ),
+        )
+        if self.debug:
+            logger.debug("Software context: {}", self.software_context)
+
+        # Setup SIMBIO_SYS General Parameters
+
+        SIMBIO = (
+            f"{OBSERVATION_AREA}/pds:Mission_Area[1]/"
+            "bc_mpo_simbio-sys:SIMBIO[1]"
+        )
+        instrument_data = {}
+        if self.channel == INSTRUMENT.STC:
+            stc_elements = root.xpath(
+                f"{SIMBIO}/bc_mpo_simbio-sys:STC[1]",
+                namespaces=namespaces,
+            )
+            if not stc_elements:
+                raise LoadingError(
+                    self.pdsLabel,
+                    "Missing STC metadata in the SIMBIO mission area",
+            )
+            instrument_data["_stc"] = Stc.from_xml(stc_elements[0], namespaces)
+        elif self.channel == INSTRUMENT.HRIC:
+            hric_elements = root.xpath(
+                f"{SIMBIO}/bc_mpo_simbio-sys:HRIC[1]",
+                namespaces=namespaces,
+            )
+            if not hric_elements:
+                raise LoadingError(
+                    self.pdsLabel,
+                    "Missing HRIC metadata in the SIMBIO mission area",
+                )
+            instrument_data["_hric"] = Hric.from_xml(
+                hric_elements[0],
+                namespaces,
+            )
+        elif self.channel == INSTRUMENT.VIHI:
+            vihi_elements = root.xpath(
+                f"{SIMBIO}/bc_mpo_simbio-sys:VIHI[1]",
+                namespaces=namespaces,
+            )
+            if not vihi_elements:
+                raise LoadingError(
+                    self.pdsLabel,
+                    "Missing VIHI metadata in the SIMBIO mission area",
+                )
+            instrument_data["_vihi"] = Vihi.from_xml(
+                vihi_elements[0],
+                namespaces,
+            )
+
+        simbio = Simbio(channel=self.channel, **instrument_data)
+        object.__setattr__(
+            simbio,
+            'compression',
+            Compression(
+                root.xpath(
+                    f"string({SIMBIO}/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:Compression[1]/bc_mpo_simbio-sys:compression_box[1])",
+                    namespaces=namespaces,
+                ).strip(),
+                float(root.xpath(
+                    f"string({SIMBIO}/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:Compression[1]/bc_mpo_simbio-sys:compression_rate[1])",
+                    namespaces=namespaces,
+                )),
+                int(root.xpath(
+                    f"string({SIMBIO}/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:Compression[1]/bc_mpo_simbio-sys:ibr[1])",
+                    namespaces=namespaces,
+                )))
         )
 
-        if debug:
-            self.console.print(f"{MSG.DEBUG}Target information: {self.target}")
+        if self.debug:
+            logger.debug("Compression: {}", simbio.compression)
+        object.__setattr__(simbio,
+                           'repetition_time',
+                           float(root.xpath(
+                               f"string({SIMBIO}/bc_mpo_simbio-sys:SIMBIO_General_Parameters[1]/bc_mpo_simbio-sys:repetition_time[1])",
+                               namespaces=namespaces,
+                           )
+                                      )
+                                      )
+        object.__setattr__(self,'simbio',simbio)
 
-        # Read the channels data
-        self.data = Data(
-            channel=self.channel,
-            level=self.level,
-            source_path=self.pdsLabel.parent,
-            file_obs=label.getElementsByTagName("File_Area_Observational"),
-            imaging=label.getElementsByTagName("img:Imaging"),
-            geometry=label.getElementsByTagName("geom:Geometry"),
-            debug=debug,
-            verbose=verbose,
-            console=self.console,
+        discipline_area = f"{OBSERVATION_AREA}/pds:Discipline_Area[1]"
+        discipline_models = (
+            ("display", "disp:Display_Settings", Display),
+            ("imaging", "img:Imaging", Imaging),
+            ("geometry", "geom:Geometry", Geometry),
         )
+        for attribute, element_name, model in discipline_models:
+            elements = root.xpath(
+                f"{discipline_area}/{element_name}[1]",
+                namespaces=namespaces,
+            )
+            if not elements:
+                raise LoadingError(
+                    self.pdsLabel,
+                    f"Missing {element_name} metadata in the discipline area",
+                )
+            object.__setattr__(
+                self,
+                attribute,
+                model.from_xml(elements[0], namespaces),
+            )
+
+        reference_lists = root.xpath(
+            "/pds:Product_Observational[1]/pds:Reference_List[1]",
+            namespaces=namespaces,
+        )
+        if not reference_lists:
+            raise LoadingError(
+                self.pdsLabel,
+                "Missing Reference_List metadata",
+            )
+        object.__setattr__(
+            self,
+            "reference",
+            Reference.from_xml(reference_lists[0], namespaces),
+        )
+
 
     @property
     def lvid(self) -> str:
@@ -681,179 +513,550 @@ class SimbioReader:
             str: The LIDVID of the SIMBIO-SYS file.
         """
 
-        return f"{self.lid}::{self.version}"
+        return f"{self.lid}::{self.version_id}"
 
-    def label_name(self, file_path: Path) -> None:
-        if file_path.is_dir():
-            lst = list(file_path.glob("*.lblx"))
-            if len(lst) == 0:
-                # self.console.print(f"[red]Error:[/red] No .lblx files found in directory {file_path}.")
-                raise FileNotFoundError(
-                    f"No .lblx files found in directory {file_path}."
+
+    def show(
+        self,
+        hk: bool = False,
+        detector: bool = False,
+        data_structure: bool = False,
+        filters: bool = False,
+        all_info: bool = False,
+        no_symbols: bool = False,
+        references: bool = False,
+        imaging: bool = False,
+        display: bool = False,
+        geometry: bool = False,
+    ) -> Panel:
+        """Return a Rich summary built from the current metadata models."""
+        if self.geocube is not None:
+            panels = [self.info()]
+            if (references or all_info) and self.geocube.reference is not None:
+                panels.append(self._references_panel())
+            return Panel(Group(*panels), title="SimbioReader GeoCube")
+
+        columns = [self.info(), self.target.show()]
+        instrument = self._instrument_metadata()
+
+        if hk:
+            columns.extend(
+                [
+                    self._housekeeping_panel(
+                        f"{self.channel.value} Housekeeping",
+                        instrument.housekeeping,
+                        use_symbols=not no_symbols,
+                    ),
+                    self._csv_data_panel(),
+                ]
+            )
+
+        if detector:
+            detector_models = [("Imaging Detector", self.imaging.detector)]
+            general_parameters = getattr(
+                instrument,
+                "general_parameters",
+                None,
+            )
+            instrument_detector = getattr(
+                general_parameters,
+                "detector",
+                None,
+            )
+            if instrument_detector is not None:
+                detector_models.insert(
+                    0,
+                    (
+                        f"{self.channel.value} Detector",
+                        instrument_detector,
+                    ),
                 )
-            elif len(lst) > 1:
-                # self.console.print(f"[red]Error:[/red] Multiple .lblx files found in directory {file_path}. Please specify a single file.")
-                raise FileExistsError(
-                    f"Multiple .lblx files found in directory {file_path}. Please specify a single file."
+            columns.extend(
+                self._measurement_panel(
+                    title,
+                    model,
+                    use_symbols=not no_symbols,
                 )
-            else:
-                return lst[0]
-        elif file_path.is_file():
-            if not file_path.suffix == ".lblx":
-                if self.debug:
-                    self.console.print(
-                        f"{MSG.WARNING}The file {file_path} does not have a .lblx extension."
-                    )
-                if "_cal_" in file_path.stem:
-                    parts = file_path.stem.split("_")
-                    if len(parts) == 12:
-                        pdsLabel = (
-                            f"{('_').join(parts[:-4])}__{'_'.join(parts[-2:])}.lblx"
-                        )
-                    else:
-                        pdsLabel = (
-                            f"{('_').join(parts[:-5])}__{'_'.join(parts[-2:])}.lblx"
-                        )
-                    return file_path.parent.joinpath(pdsLabel)
-                else:
-                    if file_path.with_suffix(".lblx").exists():
-                        return file_path.with_suffix(".lblx")
-            else:
-                return file_path
-
-    
-    def show(self, hk:bool=False, detector:bool=False, data_structure:bool=False, filters:bool=False, all_info:bool=False) -> Panel:
-        columns=[self.info(), self.target.show()]
-        if (hk or all_info) and hasattr(self.data, "hk"):
-            columns.append(self.data.hk.show())
-        if detector or all_info:
-            for name, disp in self._data_items():
-                columns.append(disp.detector.show(title=f"Detector Info - {name.upper()}"))
-        if data_structure or all_info:
-            for name, disp in self._data_items():
-                columns.append(disp.data_structure.show(title=f"Data Structure Info - {name.upper()}"))
-
-        if filters and hasattr(self.data, "filters"):
-            for item in self.data.filters:
-                disp = getattr(self.data, f"filter_{item.lower()}")
-                columns.append(disp.show())
+                for title, model in detector_models
+            )
+        if all_info:
+            columns.append(self._model_panel("SIMBIO", self.simbio, use_symbols=not no_symbols))
+        if all_info or display or data_structure:
+            columns.append(self._model_panel("Display", self.display, use_symbols=not no_symbols))
+        if all_info or imaging:
+            columns.append(self._model_panel("Imaging", self.imaging, use_symbols=not no_symbols))
+        elif data_structure:
+            columns.append(
+                self._model_panel("Imaging Subframe", self.imaging.subframe, use_symbols=not no_symbols)
+            )
+        if all_info or geometry or data_structure:
+            columns.append(self._geometry_panel(use_symbols=not no_symbols))
+        if filters and not all_info:
+            columns.append(
+                self._model_panel("Optical Filter", self.imaging.optical_filter, use_symbols=not no_symbols)
+            )
+        if references or all_info:
+            columns.append(self._references_panel())
         col = Columns(
-            columns,#[self.info(), self.target.show(), self.filters_summary()],#, self.data.hk.show(), *filters],
+            columns,
             expand=True,
         )
 
         return Panel(
             col,
-            title=f"SimbioReader Summary: {self.pdsLabel.stem}",
+            title=f"SimbioReader Summary: {self.lblx_file.stem}",
             border_style="green",
             expand=False,
         )
 
+    def _instrument_metadata(self) -> Stc | Hric | Vihi:
+        match self.channel:
+            case INSTRUMENT.STC:
+                return self.simbio.stc
+            case INSTRUMENT.HRIC:
+                return self.simbio.hric
+            case INSTRUMENT.VIHI:
+                return self.simbio.vihi
+
+    @staticmethod
+    def _flatten_model(
+        value,
+        prefix: str = "",
+        use_symbols: bool = True,
+    ) -> list[tuple[str, str]]:
+        if value is None:
+            return [(prefix or "Value", "Not available")]
+        if is_dataclass(value):
+            rows = []
+            model_fields = {field.name for field in fields(value)}
+            unit_fields = SimbioReader._model_unit_fields(model_fields)
+            unit_field_names = set(unit_fields.values())
+            for field in fields(value):
+                if field.name in unit_field_names:
+                    continue
+                if isinstance(value, Imaging) and field.name in {"device_temperatures", "downsampling"}:
+                    continue
+                label = f"{prefix}.{field.name}" if prefix else field.name
+                field_value = getattr(value, field.name)
+                if (
+                    isinstance(value, Simbio)
+                    and field.name in {"_stc", "_hric", "_vihi"}
+                    and field.name != f"_{value.channel.value.lower()}"
+                ):
+                    continue
+                unit_field = unit_fields.get(field.name)
+                if unit_field:
+                    unit = getattr(value, unit_field)
+                    if unit and use_symbols:
+                        unit = SimbioReader._unit_symbol(unit)
+                    rows.append(
+                        (
+                            label,
+                            f"{field_value} {unit}" if unit else str(field_value),
+                        )
+                    )
+                    continue
+                rows.extend(
+                    SimbioReader._flatten_model(
+                        field_value,
+                        label,
+                        use_symbols=use_symbols,
+                    )
+                )
+            return rows
+        if isinstance(value, (tuple, list)):
+            if not value:
+                return [(prefix or "Items", "None")]
+            rows = []
+            for index, item in enumerate(value, start=1):
+                rows.extend(
+                    SimbioReader._flatten_model(
+                        item,
+                        f"{prefix}[{index}]",
+                        use_symbols=use_symbols,
+                    )
+                )
+            return rows
+        return [(prefix or "Value", str(value))]
+
+    def _references_panel(self) -> Panel:
+        labels = {
+            "data_to_document": "Document",
+            "data_to_browse": "Preview",
+            "data_to_associate": "Associated product",
+        }
+        internal = Table(title="Internal references", header_style="bold yellow")
+        internal.add_column("Relation", style="yellow")
+        internal.add_column("Reference type", style="cyan")
+        internal.add_column("Identifier", style="cyan", overflow="fold")
+        for item in self.reference.internal_references:
+            relation = labels.get(item.reference_type, "")
+            if item.reference_type == "data_to_associate":
+                lid = item.identifier.split("::", 1)[0]
+                tokens = re.split(r"[^a-z0-9]+", lid.lower().rsplit(":", 1)[-1])
+                if "geometry" in tokens:
+                    relation = "Geometry"
+                elif "hk" in tokens:
+                    relation = "Housekeeping"
+            internal.add_row(
+                relation,
+                Text(item.reference_type),
+                Text(item.identifier),
+            )
+
+        external = Table(title="External references", header_style="bold yellow")
+        external.add_column("DOI", style="cyan", overflow="fold")
+        external.add_column("Citation", style="cyan", ratio=1)
+        for item in self.reference.external_references:
+            external.add_row(
+                Text(item.doi), Text(" ".join(item.reference_text.split()))
+            )
+
+        return Panel(
+            Group(internal, external), title="References", border_style="green", expand=False
+        )
+
+    def _geometry_panel(self, use_symbols: bool = True) -> Panel:
+        rows = dict(self._flatten_model(self.geometry, use_symbols=use_symbols))
+        sections = (
+            ("Kernel", ""),
+            ("Orientation", "image_display"),
+            ("Orbiter", "orbiter"),
+            ("Identification", "orbiter.identification"),
+            ("Pixel Dimensions", "orbiter.pixel_dimensions"),
+            ("Distances", "orbiter.distances"),
+            ("Surface", "orbiter.surface"),
+            ("Illumination", "orbiter.illumination"),
+            ("Vectors", "orbiter.vectors"),
+        )
+        tables = []
+        for title, path in sections:
+            prefix = f"{path}." if path else ""
+            table = Table.grid(padding=(0, 1))
+            table.add_column(style="yellow")
+            table.add_column(style="cyan")
+            table.add_row(Text(title, style="bold green"))
+            previous_group = None
+            for name, value in rows.items():
+                if not name.startswith(prefix):
+                    continue
+                relative = name.removeprefix(prefix)
+                if "." in relative and path in {"", "orbiter"}:
+                    continue
+                group, _, label = relative.rpartition(".")
+                if group != previous_group:
+                    if group:
+                        heading = rows.get(
+                            f"{prefix}{group}.reference_pixel_location",
+                            group.replace("_", " ").replace(".", " / ").title(),
+                        )
+                        table.add_row(Text(heading, style="bold yellow"))
+                    previous_group = group
+                if label != "reference_pixel_location":
+                    table.add_row(label.replace("_", " ").title(), Text(value))
+            tables.append(table)
+        return Panel(Group(*tables), title="Geometry", border_style="green", expand=False)
+
+    @classmethod
+    def _model_panel(
+        cls,
+        title: str,
+        model,
+        use_symbols: bool = True,
+        leaf_names: bool = False,
+        two_columns: bool = False,
+    ) -> Panel:
+        table = Table.grid()
+        column_groups = 2 if two_columns else 1
+        for _ in range(column_groups):
+            table.add_column(style="yellow", justify="right")
+            table.add_column()
+            table.add_column(style="cyan", justify="left")
+
+        rows = cls._flatten_model(model, use_symbols=use_symbols)
+        formatted_rows = [
+            (
+                (name.rsplit(".", 1)[-1] if leaf_names else name)
+                .replace("_", " ")
+                .title(),
+                " = ",
+                value,
+            )
+            for name, value in rows
+        ]
+        if two_columns:
+            midpoint = (len(formatted_rows) + 1) // 2
+            left_rows = formatted_rows[:midpoint]
+            right_rows = formatted_rows[midpoint:]
+            empty = ("", "", "")
+            for index, left_row in enumerate(left_rows):
+                right_row = right_rows[index] if index < len(right_rows) else empty
+                table.add_row(*left_row, *right_row)
+        else:
+            for row in formatted_rows:
+                table.add_row(*row)
+        if isinstance(model, Imaging) and model.downsampling is not None:
+            table.add_row(Text("Downsampling", style="bold yellow"), "", "")
+            for name, value in cls._flatten_model(model.downsampling, use_symbols=use_symbols):
+                table.add_row(name.replace("_", " ").title(), " = ", value)
+        if isinstance(model, Imaging) and model.device_temperatures:
+            table.add_row(Text("Device Temperatures", style="bold yellow"), "", "")
+            for sensor in model.device_temperatures:
+                unit = sensor.temperature_unit
+                if use_symbols:
+                    unit = cls._unit_symbol(unit)
+                table.add_row(
+                    Text(sensor.device_name), " = ", f"{sensor.temperature} {unit}"
+                )
+        return Panel(table, title=title, border_style="green", expand=False)
+
+    @classmethod
+    def _housekeeping_panel(
+        cls,
+        title: str,
+        model,
+        use_symbols: bool = True,
+    ) -> Panel:
+        """Render housekeeping values together with their measurement units."""
+        return cls._measurement_panel(
+            title,
+            model,
+            use_symbols=use_symbols,
+        )
+
+    @classmethod
+    def _measurement_panel(
+        cls,
+        title: str,
+        model,
+        use_symbols: bool = True,
+    ) -> Panel:
+        """Render model values together with their measurement units."""
+        model_fields = {field.name for field in fields(model)}
+        unit_fields = cls._model_unit_fields(model_fields)
+        table = Table.grid()
+        table.add_column(style="yellow", justify="right")
+        table.add_column()
+        table.add_column(style="cyan", justify="left")
+        unit_field_names = set(unit_fields.values())
+        for field in fields(model):
+            if field.name in unit_field_names:
+                continue
+            value = getattr(model, field.name)
+            unit_field = unit_fields.get(field.name)
+            unit = getattr(model, unit_field) if unit_field else None
+            if unit and use_symbols:
+                unit = cls._unit_symbol(unit)
+            formatted_value = f"{value} {unit}" if unit else str(value)
+            table.add_row(
+                field.name.replace("_", " ").title(),
+                " = ",
+                formatted_value,
+            )
+        return Panel(table, title=title, border_style="green", expand=False)
+
+    @staticmethod
+    def _model_unit_fields(model_fields: set[str]) -> dict[str, str]:
+        unit_fields = {}
+        for field_name in model_fields:
+            if field_name.endswith("_measurement_unit"):
+                value_name = field_name.removesuffix("_measurement_unit")
+                if value_name in model_fields:
+                    unit_fields[value_name] = field_name
+            elif field_name.endswith("_unit"):
+                value_name = field_name.removesuffix("_unit")
+                if value_name in model_fields:
+                    unit_fields[value_name] = field_name
+        return unit_fields
+
+    @staticmethod
+    def _unit_symbol(unit: str) -> str:
+        symbols = {
+            "arcmin": "′",
+            "arcsec": "″",
+            "byte": "B",
+            "deg": "°",
+            "micrometer": "µm",
+            "pixel": "px",
+            "second": "s",
+        }
+        return symbols.get(unit, unit)
+
+    def _csv_data_panel(self) -> Panel:
+        """Render the product CSV table loaded by pds4_tools."""
+        table = Table(show_header=True, header_style="bold yellow")
+        csv_structure = getattr(self, "csv_data", None)
+        if csv_structure is None:
+            table.add_column("Status")
+            table.add_row("CSV housekeeping data not available")
+            return Panel(
+                table,
+                title="CSV Housekeeping Data",
+                border_style="green",
+                expand=False,
+            )
+
+        csv_data = csv_structure.data
+        column_names = csv_data.dtype.names or ()
+        if len(csv_data) > 1:
+            table.add_column("Parameter", style="yellow")
+            for header in ("First Row", "Middle Row", "Last Row"):
+                table.add_column(header, style="cyan")
+            first = csv_data[0]
+            middle = csv_data[len(csv_data) // 2]
+            last = csv_data[-1]
+            if column_names:
+                for name in column_names:
+                    table.add_row(
+                        name.replace("_", " ").title(),
+                        self._format_csv_value(first[name]),
+                        self._format_csv_value(middle[name]),
+                        self._format_csv_value(last[name]),
+                    )
+            else:
+                table.add_row("Value", str(first), str(middle), str(last))
+        elif not column_names:
+            table.add_column("Row", justify="right")
+            table.add_column("Value")
+            for row_number, row in enumerate(csv_data, start=1):
+                table.add_row(str(row_number), str(row))
+        else:
+            table.add_column("Row", justify="right")
+            table.add_column("Parameter", style="yellow")
+            table.add_column("Value", style="cyan")
+            for row_number, row in enumerate(csv_data, start=1):
+                for column_name in column_names:
+                    table.add_row(
+                        str(row_number),
+                        column_name.replace("_", " ").title(),
+                        self._format_csv_value(row[column_name]),
+                    )
+        return Panel(
+            table,
+            title="CSV Housekeeping Data",
+            border_style="green",
+            expand=False,
+        )
+
+    @staticmethod
+    def _format_csv_value(value) -> str:
+        if isinstance(value, bytes):
+            return value.decode(errors="replace")
+        return str(value)
+
     def info(self) -> Panel:
+        if self.geocube is not None:
+            planes = Table(title="Geometry planes")
+            for heading in ("Index", "Name", "Dimensions", "Unit"):
+                planes.add_column(heading)
+            for index, plane in enumerate(self.geocube.planes):
+                metadata = plane.meta_data
+                dimensions = " × ".join(map(str, metadata.dimensions()))
+                planes.add_row(
+                    str(index), str(plane.id), dimensions,
+                    metadata["Element_Array"].get("unit", ""),
+                )
+            header = Text(f"{self.title}\n{self.lvid}\n{self.geocube.file.name}")
+            return Panel(Group(header, planes), title="SimbioReader Info", expand=False)
+
         dt = Table.grid()
         dt.add_column(style="yellow", justify="right")
         dt.add_column()
         dt.add_column(style="cyan", justify="left")
 
         sep = " = "
-        dt.add_row("Channel", sep, self.channel.upper())
-        dt.add_row("Processing Level", sep, self.level)
-        dt.add_row("Mission Phase", sep, self.phaseName)
+        dt.add_row("Channel", sep, self.channel.value)
+        dt.add_row("Processing Level", sep, self.processing_level)
+        dt.add_row("Mission Phase", sep, self.mission_phase)
         dt.add_row("Logical Identifier", sep, self.lid)
-        dt.add_row("Version", sep, self.version)
+        dt.add_row("Version", sep, self.version_id)
         dt.add_row("Title", sep, self.title)
-        dt.add_row("Data Model Version", sep, self.dataModelVersion)
-        dt.add_row("Observation Start Time", sep, self.startTime.isoformat())
-        dt.add_row("Observation Stop Time", sep, self.stopTime.isoformat())
-        dt.add_row("Spacecraft Clock Start Count", sep, self.start_scet)
-        dt.add_row("Spacecraft Clock Stop Count", sep, self.stop_scet)
+        dt.add_row(
+            "Data Model Version",
+            sep,
+            self.information_model_version,
+        )
+        dt.add_row(
+            "Observation Start Time",
+            sep,
+            self.time_coordinates.start_utc.isoformat(),
+        )
+        dt.add_row(
+            "Observation Stop Time",
+            sep,
+            self.time_coordinates.end_utc.isoformat(),
+        )
+        dt.add_row(
+            "Spacecraft Clock Start Count",
+            sep,
+            self.time_coordinates.start_scet,
+        )
+        dt.add_row(
+            "Spacecraft Clock Stop Count",
+            sep,
+            self.time_coordinates.end_scet,
+        )
 
         return Panel(dt, title="SimbioReader Info", border_style="green", expand=False)
-    
-    def _data_items(self):
-        if self.channel == "vihi":
-            return [(name, getattr(self.data, name)) for name in self.data.segments]
-        return [(name, getattr(self.data, f"filter_{name.lower()}")) for name in self.data.filters]
-
-    def filters_summary(self) -> Panel:
-        tb= Table()
-        tb.add_column("",style="yellow", justify="right")
-        tb.add_column("Filter Names",style="yellow", justify="center")
-        for item in getattr(self.data, "filters", []):
-            tb.add_row(':green_circle:',item.upper())
-            # disp = getattr(self.data, f"filter_{item.lower()}")
-            
-        
-        return Panel(
-            tb,
-            title="Filters Summary",
-            border_style="green",
-            expand=False,
-        )
 
     def summary(self) -> Panel:
-        col = Columns(
-            [self.info(), self.target.show(), self.filters_summary()],#, self.data.hk.show(), *filters],
-            expand=True,
-        )
-
-        return Panel(
-            col,
-            title=f"SimbioReader Summary: {self.pdsLabel.stem}",
-            border_style="green",
-            expand=False,
-        )
+        return self.show()
 
     def __getattr__(self, name: str):
-        # Avoid recursive attribute lookup on partially initialized readers.
-        channel = self.__dict__.get("channel")
-        if (name.startswith("segment") and channel in ["stc", "hric"]) or (
-            name.startswith("filter") and channel == "vihi"
-        ):
-            raise AttributeError(
-                f"Attribute '{name}' not available for channel {channel.upper()}."
+        if name.startswith("segment") and self.channel in {
+            INSTRUMENT.STC,
+            INSTRUMENT.HRIC,
+        }:
+            self.console.print(
+                f"{MSG.ERROR}Attribute [blue]{name}[/blue] not available. The current Channel id is {self.channel.upper()}."
             )
-        if name.startswith("segment") and channel == "vihi":
-            raise AttributeError(f"Segment '{name}' not available.")
+            return None
+        if name.startswith("segment") and self.channel == INSTRUMENT.VIHI:
+            self.console.print(f"{MSG.ERROR}Segment {name} not available.")
+            return None
+        if name.startswith("filter") and self.channel == INSTRUMENT.VIHI:
+            self.console.print(
+                f"{MSG.ERROR}Attribute [blue]{name}[/blue] not available. The current Channel id is {self.channel.upper()}."
+            )
+            return None
 
         raise AttributeError(
-            f"'{type(self).__name__}' object has no attribute '{name}'"
+            f"{type(self).__name__!s} object has no attribute {name!r}"
         )
 
-    def get_filter_by_file(self, file_name: Path) -> SimbioObject | None:
-        if isinstance(file_name, str):
-            file_name = Path(file_name)
-        for item in self.data.filters:
-            disp = getattr(self.data, f"filter_{item.lower()}")
-            if disp.file_name.name == file_name.name:
-                return disp
-        return None
+    @property
+    def frame_binning(self) -> int | None:
+        """Return the VIHI frame summing factor from the product label."""
+        if getattr(self, "channel", None) != INSTRUMENT.VIHI:
+            return None
+        return self.simbio.vihi.frame_parameters.frame_summing
 
-    def get_filters(self) -> list:
-        filters = []
-        for item in self.data.filters:
-            disp = getattr(self.data, f"filter_{item.lower()}")
-            filters.append(disp)
-        return filters
-    
-    def get_segment_by_file(self, file_name: Path) -> SimbioObject | None:
-        if isinstance(file_name, str):
-            file_name = Path(file_name)
-        for item in self.data.segments:
-            disp = getattr(self.data, f"{item}")
-            if disp.file_name.name == file_name.name:
-                return disp
+    def get_segment_by_file(
+        self, file_name: str | Path
+    ) -> ArrayStructure | None:
+        """Return a VIHI array by data-file name for multi-array products."""
+        if getattr(self, "channel", None) != INSTRUMENT.VIHI or len(self.data_arrays) <= 1:
+            return None
+
+        requested_name = Path(file_name).name
+        for data_array in self.data_arrays:
+            if Path(data_array.parent_filename).name == requested_name:
+                return data_array
         return None
 
     def savePreview(
         self,
         img_type: str = "png",
         quality: int = 100,
-        outFolder: Path = None,
-        template: Path = None,
+        outFolder: Path| None = None,
+        template: Path | None= None,
         description: str = "This is the first version.",
     ) -> str | None:
-        """Saves a preview image of the loaded data.
+        """Report that preview generation is no longer supported.
+
+        .. deprecated::
+            This method is obsolete and retained temporarily for API
+            compatibility. It must be removed in a future version.
 
         Args:
             img_type: The desired image format. Supported formats are 'png', 'tif', and 'jpg'. Defaults to 'png'.
@@ -863,147 +1066,31 @@ class SimbioReader:
                     is forced to png
 
         Raises:
-            ValueError: If the provided image format is not supported.
-            TypeError: If the `out_folder` argument is not a `Path` object.
+            DeprecatedMethodError: Always raised because the method is obsolete.
         """
-        if self.debug:
-            self.console.print(
-                f"{MSG.DEBUG}Saving preview image with type: {img_type}, for {self.pdsLabel.name}"
-            )
-        if template:
-            img_type = "png"
-        if outFolder is None:
-            dest = self.pdsLabel.parent
-        else:
-            if type(outFolder) is not Path:
-                outFolder = Path(outFolder)
-            dest = outFolder
-            if dest.exists() is False:
-                dest.mkdir(parents=True, exist_ok=True)
-        # ret=self.data.savePreview(img_type=img_type,quality=quality,outFolder=dest)
-        if "vihi" in self.channel:
-            self.console.print("VIHI")
-        if template:
-            if not isinstance(template, Path):
-                template = Path(template)
-            if not template.exists():
-                raise FileNotFoundError(f"The template {template.name} was not found")
-            new_filename = gen_filename(self.pdsLabel)
-            new_label = dest.joinpath(new_filename).with_suffix(".lblx")
-            # template.rename(new_label)
-            # from xml.dom.minidom import parse, parseString, Element
-            tree = parse(template.as_posix())
-            for item in tree.getElementsByTagName("File_Area_Browse"):
-                item.parentNode.removeChild(item)
-
-            if "cal" in Path(new_filename).stem:
-                calib = True
-            else:
-                calib = False
-            new_lid = lidUpdate(tree, new_label, calib=calib)
-            creatTime = datetime.now()
-            updateXML(tree, "modification_date", creatTime.strftime("%Y-%m-%d"), idx=0)
-            file_version = str(new_filename).split("__")[1].split(".")[0]
-            file_version = file_version.replace("_", ".")
-            updateXML(tree, "version_id", file_version, idx=0)
-            updateXML(tree, "version_id", file_version, idx=1)
-            updateXML(tree, "description", description, idx=0)
-            lvidUpdate(tree, new_label, file_version)
-            ret = self.data.savePreview(
-                img_type=img_type, quality=quality, outFolder=dest, tree=tree
-            )
-            br = getElement(tree, "Product_Browse")
-            for item in ret:
-                br.appendChild(item)
-
-            dom2 = parseString(pretty_print(tree))
-            with open(new_label, "w") as xmlFile:
-                dom2.writexml(xmlFile, encoding="utf-8")
-            return f"{new_lid}::{file_version}"
-        else:
-            ret = self.data.savePreview(
-                img_type=img_type, quality=quality, outFolder=dest
-            )
-
-    def image(
-        self,
-        filter_name: str | None = None,
-        segment: str | int | None = None,
-    ) -> im.Image:
-        """Return the image decoded from a filter or VIHI segment.
-
-        A selector is optional when the product contains exactly one filter or
-        segment. Products containing more than one item require an explicit
-        selector so that the returned image is unambiguous.
-
-        Args:
-            filter_name: Filter name for an STC or HRIC product.
-            segment: Segment name or one-based segment number for a VIHI product.
-
-        Raises:
-            ValueError: If the selector is missing, invalid, or incompatible with
-                the product channel.
-        """
-        if filter_name is not None and segment is not None:
-            raise ValueError("Specify either a filter or a segment, not both.")
-
-        if self.channel == "vihi":
-            if filter_name is not None:
-                raise ValueError("VIHI products must be selected by segment.")
-            items = self.data.segments
-            if segment is None:
-                if len(items) != 1:
-                    raise ValueError(
-                        "The product contains multiple segments; specify one with "
-                        "the segment argument."
-                    )
-                item_name = items[0]
-            elif isinstance(segment, int):
-                if segment < 1:
-                    raise ValueError("The segment number must be greater than zero.")
-                item_name = f"segment_{segment:03}"
-            else:
-                item_name = segment.lower()
-                if item_name.isdigit():
-                    item_name = f"segment_{int(item_name):03}"
-                elif not item_name.startswith("segment_"):
-                    item_name = f"segment_{item_name}"
-
-            if item_name not in items:
-                raise ValueError(
-                    f"Segment '{segment}' not found. Available segments: "
-                    f"{', '.join(items)}"
-                )
-            data_item = getattr(self.data, item_name)
-        else:
-            if segment is not None:
-                raise ValueError(
-                    f"{self.channel.upper()} products must be selected by filter."
-                )
-            items = self.data.filters
-            if filter_name is None:
-                if len(items) != 1:
-                    raise ValueError(
-                        "The product contains multiple filters; specify one with "
-                        "the filter_name argument."
-                    )
-                item_name = items[0]
-            else:
-                item_name = filter_name.lower()
-                if item_name.startswith("filter_"):
-                    item_name = item_name.removeprefix("filter_")
-
-            if item_name not in items:
-                raise ValueError(
-                    f"Filter '{filter_name}' not found. Available filters: "
-                    f"{', '.join(items)}"
-                )
-            data_item = getattr(self.data, f"filter_{item_name}")
-
-        return im.fromarray(data_item.img)
+        # TODO: Remove savePreview in a future major release.
+        message = (
+            "savePreview() is obsolete and will be removed in a future "
+            "version of SimbioReader."
+        )
+        self.console.print(f"{MSG.WARNING}{message}")
+        raise DeprecatedMethodError(message)
 
     def __str__(self) -> str:
-        return f"SimbioReader(channel={self.channel}, level={self.level}, lid={self.lid}, version={self.version})"
+        if getattr(self, "geocube", None) is not None:
+            return f"SimbioReader(geocube={self.lvid})"
+        return (
+            f"SimbioReader(channel={self.channel.value}, "
+            f"processing_level={self.processing_level}, "
+            f"lvid={self.lvid})"
+        )
 
     def __repr__(self) -> str:
-        return self.__str__()
+        if getattr(self, "geocube", None) is not None:
+            return f"SimbioReader(geocube={self.lvid!r})"
+        return (
+            f"SimbioReader(channel={self.channel.value!r}, "
+            f"processing_level={self.processing_level!r}, "
+            f"lid={self.lid!r}, "
+            f"version_id={self.version_id!r})"
+        )

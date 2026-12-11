@@ -1,53 +1,83 @@
 # SimbioReader handoff
 
-Updated: 2026-11-06
+Updated: `2026-07-23`
 
-Current development version: `0.9.3`.
+Branch: `Version_1.0`
+
+Current development version: `1.0.5.dev2`
 
 ## Current role
 
 SimbioReader parses SIMBIO-SYS PDS4 labels and their referenced image,
-spectral, housekeeping, detector, and filter data. The `simbioReader` command
-shows product information; `simbioInfo` exposes mission phases, subphases,
-tests, and filter definitions.
+spectral, and housekeeping structures. The current model hierarchy covers:
 
-## Current changes
+- SIMBIO general parameters and channel-specific STC, HRIC, and VIHI data;
+- Display Settings, Imaging, Geometry, and Reference List;
+- XML units, including geometric position and velocity vectors;
+- product identification, time coordinates, target, and processing software.
 
-- The package metadata targets Python 3.14 and version `0.9.3`.
-- Image selection supports filters and VIHI segments; missing attributes raise AttributeError.
-- Single-test subphase searches return lists, and date queries normalize aware inputs to UTC.
-- VIHI segment details render without filters. Tests use local src and default uv groups.
-- Filter output checks that the decoded product exposes a `filters` collection
-  before iterating it. This keeps non-filter-bearing products readable.
-- `FLUSSO_DATI.md` documents parsing, decoded objects, and output paths.
+The package exposes one console command, `simbioReader`.
+
+## CLI
+
+The CLI is organized into five subcommands:
+
+- `version`: code and PSA/SIMBIO-SYS model compatibility;
+- `about`: package and author metadata;
+- `phases`: phases, subphases, and tests;
+- `filters`: HRIC/STC filters with optional cross-instrument lookup;
+- `info`: formatted information for one PDS4 product.
+
+The standalone `simbioInfo` entry point and `infocli.py` were removed. Their
+supported phase and filter workflows are available through `simbioReader`.
+
+## Compatibility notes
+
+- Python requirement: 3.14.
+- PSA model: `1.22.0.0 (1M00_1500)`.
+- SIMBIO-SYS model: `1.12.0.0 (1M00_1000)`.
+- `savePreview()` remains as an obsolete stub: it prints a warning and raises
+  `DeprecatedMethodError`.
+- `get_segment_by_file()` returns data only for VIHI products containing more
+  than one array.
+- `integration_time` is intentionally not modeled because it is scheduled for
+  removal from the source schema.
+
+## Documentation
+
+- `README.md` describes installation, Python API, CLI, and development checks.
+- `CHANGELOG.md` contains the merged project history and the complete
+  Version 1.0 branch changes.
+- `docs/source` contains the Sphinx user guide, CLI guide, typed-model
+  reference, mission-data reference, and class map.
+- `docs/model-coverage-audit.md` records XML coverage with stable `SC-*` IDs.
+- `docs/unused-code-audit.md` records legacy-code decisions with stable
+  `UC-*` IDs.
 
 ## Verification
 
-Run the project checks from this repository:
+Run from the repository root:
 
 ```bash
-uv run --locked python -m pytest
-uv run --locked ruff check src test
+uv run pytest
+uv run ruff check src tests
+uv run sphinx-build -W -M html docs/source docs/build
+uv build
 ```
 
-Do not commit `.venv`, `__pycache__`, coverage output, or other generated
-runtime artefacts.
+At this handoff, the focused test run reports 69 passing tests, Ruff reports
+no lint errors, and the Sphinx HTML build succeeds with warnings treated as
+errors. Generated caches, coverage output, and documentation builds must not
+be committed.
 
-## Reader corrections
+The focused Pyright check for `sr.py` and `simbio_class.py` passes. The complete
+package check reports four auxiliary-module errors tracked as `SIMCAL-017` in
+`../SimCal/TODO.md`; they are documented but not corrected in this increment.
 
-- Decode UnsignedLSB2 as little-endian unsigned integers.
-- Honor array offsets, axis sequence and index order; reject truncated arrays in every verbosity mode.
-- Read the stop SCET from its own label field.
-- Support VIHI segments in summaries and detector/data-structure output.
-- Declare python-dateutil directly and align the lockfile and Python classifiers.
+## Next work
 
-## Remaining limitations
-
-XML parsing still requires the existing namespace prefixes. File areas, imaging and geometry are associated by position. Pyright reports existing typing issues that require a separate review. Preview labels have not been validated with a PDS4 validator in this change.
-
-Next work: replace ambiguous tag-name lookups with full namespace-aware XPath
-paths. Keep that parser change on the dedicated codex/full-label-xpath branch.
-
-On this Mac, hidden flags are reapplied to .venv .pth files. A local
-sitecustomize.py adds src to sys.path; it is not committed and disappears when
-the environment is recreated. Use uv run --no-editable for a portable workaround.
+- Remove the obsolete preview stubs in the next incompatible release.
+- Revisit the remaining high-confidence module findings documented in the
+  unused-code audit.
+- Replace the SIMBIO-SYS compatibility value if the current coded identifier
+  changes before the final 1.0 release.
